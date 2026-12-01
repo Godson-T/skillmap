@@ -19,6 +19,8 @@ describe('canonicalSkill', () => {
     ['Python 3', 'Python'],
     ['React 18', 'React'],
     ['CI/CD', 'CI/CD'],
+    ['AngularJS', 'AngularJS'],
+    ['Angular', 'Angular'],
     ['jest', 'Testing (Jest / Vitest)'],
     ['  Docker  ', 'Docker'],
   ])('%s -> %s', (raw, label) => {
@@ -45,6 +47,7 @@ describe('canonicalSkill', () => {
 describe('expandSkill', () => {
   it('splits unknown composites', () => {
     expect(expandSkill('Docker & Kubernetes').map(s => s.label)).toEqual(['Docker', 'Kubernetes']);
+    expect(expandSkill('Docker & CI/CD').map(s => s.label)).toEqual(['Docker', 'CI/CD']);
     expect(expandSkill('AWS/GCP').map(s => s.label)).toEqual(['AWS', 'GCP']);
     expect(expandSkill('Python (Pandas, NumPy)').map(s => s.label)).toEqual(['Python']);
   });

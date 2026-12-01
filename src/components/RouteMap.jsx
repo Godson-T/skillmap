@@ -76,7 +76,7 @@ export default function RouteMap({ graph, path, market, locationLabel, learned, 
               aria-label={n.label + ', ' + types[n.type]} aria-pressed={selected === n.id}
               title={n.label} onClick={() => setSelected(selected === n.id ? null : n.id)}>
               <i aria-hidden="true" className={'lg ' + (n.type === 'bridge' ? 'ring' : n.type === 'target' ? 'term' : '')} />
-              <span>{n.label}{n.type !== 'target' && learned[canonicalSkill(n.label)?.id] && ' ✓'}</span>
+              <span>{n.label}{n.type !== 'target' && learned.has(canonicalSkill(n.label)?.id) && ' ✓'}</span>
             </button>
           </foreignObject>)}
         </svg>
@@ -96,8 +96,8 @@ export default function RouteMap({ graph, path, market, locationLabel, learned, 
               {evidence.example && <> <a href={evidence.example.url} target="_blank" rel="noopener noreferrer">See {evidence.example.company} posting</a>.</>}</p>}
             <p><strong>Checkpoint</strong> {checkpoint(skill.label)}</p>
             {heldIds.has(skill.id) ? <p>In your starting skills</p> :
-              <button type="button" className="btn btn-quiet" aria-pressed={Boolean(learned[skill.id])}
-                onClick={() => onToggle(skill.id)}>{learned[skill.id] ? 'Undo learned' : 'Mark as learned'}</button>}
+              <button type="button" className="btn btn-quiet" aria-pressed={learned.has(skill.id)}
+                onClick={() => onToggle(skill.id)}>{learned.has(skill.id) ? 'Undo learned' : 'Mark as learned'}</button>}
           </div>}
           <p className="sr-only" role="status">{active.label}, {links.length} direct connections</p>
           {links.length ? <ul aria-label={'Connections for ' + active.label} className="graph-links">

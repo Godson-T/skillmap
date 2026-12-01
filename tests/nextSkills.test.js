@@ -15,6 +15,11 @@ describe('pickNextSkills', () => {
     expect(t.map(x => x.skill)).toEqual(['TypeScript', 'Node.js', 'PostgreSQL']);
     expect(t.every(x => x.evidence === 'estimate')).toBe(true);
   });
+  it('expands compound requirements before ownership and small-sample checks', () => {
+    const path = { steps: [{ role: 'Engineer', skillsNeeded: ['Docker & Kubernetes', 'CI/CD'] }] };
+    const picks = pickNextSkills({ path, userSkills: ['Docker'], market: { sampleSize: 5, skills: [{ skill: 'k8s', count: 3 }] } });
+    expect(picks.map(t => [t.skill, t.evidence])).toEqual([['Kubernetes', 'measured'], ['CI/CD', 'estimate']]);
+  });
   it('ignores an empty market sample', () => {
     expect(pickNextSkills({ userSkills: [], report: fixture, market: { sampleSize: 0, skills: [{ skill: 'Go', count: 0 }] } })[0].skill).toBe('TypeScript');
   });

@@ -1,7 +1,6 @@
 import { checkpoint } from '../lib/checkpoint.js';
 import { Check, Ticket } from 'lucide-react';
 import { postingScope } from '../lib/marketCopy.js';
-import { canonicalSkill } from '../../shared/skills.js';
 
 const search = {
   YouTube: (s) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${s} tutorial`)}`,
@@ -77,7 +76,7 @@ export function NextTickets({ tickets, learned, onToggle, locationLabel, destina
     <div>
       <ol className="tickets" aria-label="Next skills to learn">
         {tickets.map((t, i) => (
-          <Stub key={t.id} t={t} serial={i + 1} destination={destination} learnedOn={learned[t.id]}
+          <Stub key={t.id} t={t} serial={i + 1} destination={destination} learnedOn={learned.get(t.id)}
             onToggle={onToggle} location={locationLabel} />
         ))}
       </ol>
@@ -89,11 +88,10 @@ export function NextTickets({ tickets, learned, onToggle, locationLabel, destina
 }
 
 /** Every skill on the route as a mini ticket: held, punched (learned) or still to collect. */
-export function Wallet({ gap, learned, routeSkills }) {
-  if (!gap) return null;
-  const items = routeSkills.map(label => {
-    const id = canonicalSkill(label)?.id;
-    const state = learned[id] ? 'learned' : gap.matched.includes(canonicalSkill(label)?.label) ? 'held' : 'todo';
+export function Wallet({ heldIds, learned, routeSkills }) {
+  if (!routeSkills.length) return null;
+  const items = routeSkills.map(({ id, label }) => {
+    const state = learned.has(id) ? 'learned' : heldIds.has(id) ? 'held' : 'todo';
     return { label, id, state };
   });
   const held = items.filter(i => i.state !== 'todo').length;
@@ -105,7 +103,7 @@ export function Wallet({ gap, learned, routeSkills }) {
       </div>
       <ul className="wallet">
         {items.map(i => (
-          <li key={i.label} className={`mini${i.state === 'todo' ? '' : ` ${i.state}`}`}>
+          <li key={i.id} className={`mini${i.state === 'todo' ? '' : ` ${i.state}`}`}>
             <span className="dot" aria-hidden="true" />{i.label}
             <span className="sr-only">{i.state === 'held' ? ' (you have this)' : i.state === 'learned' ? ' (learned)' : ' (to learn)'}</span>
           </li>

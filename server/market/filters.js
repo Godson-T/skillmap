@@ -41,16 +41,17 @@ const STOP = new Set(['and', 'or', 'of', 'the', 'a', 'an', 'in', 'for', 'to', 's
 
 /** Return a predicate that tests a posting title against the target role. */
 export function roleMatcher(goal) {
-  if (ROLE_PATTERNS[goal]) {
+  if (Object.hasOwn(ROLE_PATTERNS, goal)) {
     const re = ROLE_PATTERNS[goal];
     return (title) => re.test(title) && TECH_TITLE.test(title);
   }
   // Custom role: every meaningful word must appear in the title.
-  const words = goal.toLowerCase().split(/[^\p{L}\p{N}+#]+/u).filter(w => w.length > 1 && !STOP.has(w));
+  const tokens = text => text.toLowerCase().match(/\.?[\p{L}\p{N}]+(?:\.[\p{L}\p{N}]+)*(?:\+\+|#)?/gu) ?? [];
+  const words = tokens(goal).filter(word => !STOP.has(word));
   if (!words.length) return () => false;
-  return (title) => {
-    const t = title.toLowerCase();
-    return words.every(w => t.includes(w));
+  return title => {
+    const titleWords = new Set(tokens(title));
+    return words.every(word => titleWords.has(word));
   };
 }
 
@@ -58,9 +59,9 @@ const US_STATES = 'al|ak|az|ar|ca|co|ct|de|fl|ga|hi|id|il|in|ia|ks|ky|la|me|md|m
 
 export const LOCATION_PATTERNS = {
   US: new RegExp(`united states|\\busa\\b|\\bu\\.?s\\.?(?![a-z])|\\bus[- ]remote|new york|\\bnyc\\b|san francisco|\\bsf\\b|seattle|chicago|austin|boston|los angeles|denver|atlanta|washington|bay area|, (${US_STATES})\\b`, 'i'),
-  India: /india|bengaluru|bangalore|mumbai|pune|hyderabad|delhi|gurgaon|gurugram|noida|chennai|kolkata|ahmedabad/i,
+  India: /\bindia\b|bengaluru|bangalore|mumbai|pune|hyderabad|delhi|gurgaon|gurugram|noida|chennai|kolkata|ahmedabad/i,
   UK: /united kingdom|\buk\b|england|scotland|wales|london|manchester|edinburgh|bristol|belfast/i,
-  EU: /\beu\b|europe|emea|ireland|dublin|germany|berlin|munich|france|paris|netherlands|amsterdam|spain|madrid|barcelona|portugal|lisbon|italy|milan|poland|warsaw|krakow|sweden|stockholm|denmark|copenhagen|finland|helsinki|austria|vienna|belgium|brussels|czech|prague|romania|bucharest|greece|athens|estonia|tallinn/i,
+  EU: /\beu\b|european union|(?<!northern )\bireland\b|dublin|germany|berlin|munich|france|paris|netherlands|amsterdam|spain|madrid|barcelona|portugal|lisbon|italy|milan|poland|warsaw|krakow|sweden|stockholm|denmark|copenhagen|finland|helsinki|austria|vienna|belgium|brussels|czech|prague|romania|bucharest|greece|athens|estonia|tallinn/i,
   Remote: /remote|anywhere|distributed/i,
 };
 

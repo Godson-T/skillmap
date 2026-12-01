@@ -11,10 +11,9 @@ import { LOW_SAMPLE } from '../../shared/options.js';
  */
 export function pickNextSkills({ userSkills, report, market, path = report?.careerPaths?.[0], limit = 3 }) {
   const have = new Set(normalizeSkillList(userSkills).map(s => s.id));
-  const pathIds = new Set();
-  for (const st of path?.steps ?? []) for (const sk of st.skillsNeeded ?? []) {
-    const c = canonicalSkill(sk); if (c) pathIds.add(c.id);
-  }
+  const requirements = (path?.steps ?? []).flatMap(step =>
+    normalizeSkillList(step.skillsNeeded).map(skill => ({ ...skill, role: step.role })));
+  const pathIds = new Set(requirements.map(skill => skill.id));
   const out = [];
   const seen = new Set();
   const add = (raw, extra) => {
@@ -30,7 +29,7 @@ export function pickNextSkills({ userSkills, report, market, path = report?.care
       add(s.skill, { evidence: 'measured', count: s.count, sample: market.sampleSize, share: s.share, scope: market.scope, employerCount: s.employerCount, example: s.example });
     }
   }
-  for (const st of path?.steps ?? []) for (const sk of st.skillsNeeded ?? []) add(sk, { evidence: 'estimate', role: st.role });
+  for (const { label, role } of requirements) add(label, { evidence: 'estimate', role });
   for (const m of (report?.topMicroSkills ?? []).filter(x => x.impact === 'High')) add(m.skill, { evidence: 'estimate', role: null });
   return out;
 }

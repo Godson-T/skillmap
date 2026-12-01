@@ -116,10 +116,11 @@ export default function BookingSlip({ skills, setSkills, draft, setDraft, goal, 
     const v = e.target.value;
     if (v.includes(',')) {
       const parts = v.split(',');
-      setSkills(prev => parts.slice(0, -1).reduce(addUnique, prev));
-      setDraft(parts.at(-1).trimStart());
+      const completed = parts.slice(0, -1).reduce(addUnique, skills);
+      setSkills(completed);
+      setDraft(completed.length >= LIMITS.maxSkills ? '' : parts.at(-1).trimStart().slice(0, LIMITS.maxSkillLength));
     } else {
-      setDraft(v);
+      setDraft(v.slice(0, LIMITS.maxSkillLength));
     }
     skillBox.open();
     setError('');
@@ -168,7 +169,6 @@ export default function BookingSlip({ skills, setSkills, draft, setDraft, goal, 
               placeholder={skills.length ? (full ? 'Skill limit reached' : 'Add another…') : 'Type a skill, e.g. Python'}
               readOnly={full}
               aria-disabled={full || undefined}
-              maxLength={LIMITS.maxSkillLength}
               autoComplete="off"
               role="combobox"
               aria-autocomplete="list"

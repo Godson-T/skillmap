@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef } from 'react';
 import { Check } from 'lucide-react';
-import { canonicalSkill, normalizeSkillList } from '../../shared/skills.js';
+import { normalizeSkillList } from '../../shared/skills.js';
 
 /** Career paths as a railway timetable: stop, station (role), arrival, via skills, upside. */
 export default function Timetable({ paths, tab, setTab, userSkills }) {
@@ -67,8 +67,8 @@ export default function Timetable({ paths, tab, setTab, userSkills }) {
                   </td>
                   <td className="via-cell wide">
                     <span className="via">
-                      {r.skillsNeeded.map(sk => {
-                        const held = have.has(canonicalSkill(sk)?.id);
+                      {normalizeSkillList(r.skillsNeeded).map(({ id, label: sk }) => {
+                        const held = have.has(id);
                         return (
                           <span key={sk} className={held ? 'held' : ''}>
                             {held && <Check size={11} aria-hidden="true" />}{sk}{held && <span className="sr-only"> (you have this)</span>}

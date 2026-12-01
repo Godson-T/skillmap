@@ -25,6 +25,7 @@ function SkeletonRows() {
 export default function PostingsBoard({ state, userSkills, locationLabel }) {
   const mine = useMemo(() => new Set(normalizeSkillList(userSkills).map(s => s.id)), [userSkills]);
   const { status, market, error } = state;
+  const partial = market?.degraded || market?.truncated > 0;
 
   return (
     <section className="sheet sheet-pad" aria-labelledby="postings-h" aria-busy={status === 'loading'}>
@@ -60,9 +61,9 @@ export default function PostingsBoard({ state, userSkills, locationLabel }) {
             {market.companies.length > 0 && <> at {market.companies.length} compan{market.companies.length === 1 ? 'y' : 'ies'}</>}.
           </p>
 
-          {(market.scope === 'global' || (market.sampleSize > 0 && market.lowSample) || market.degraded) && (
+          {(market.scope === 'global' || (market.sampleSize > 0 && market.lowSample) || partial) && (
             <div className="notes">
-              {market.degraded && (
+              {partial && (
                 <p><Info size={14} aria-hidden="true" style={{ flexShrink: 0, marginTop: 2 }} />
                   {partialNote(market)}</p>
               )}

@@ -57,7 +57,7 @@ describe('postJSON', () => {
 describe('partialNote', () => {
   it('names failed boards and unread postings', () => {
     expect(partialNote({ boards: { queried: 20, ok: 18 }, detailsFailed: 2, truncated: 1 }))
-      .toBe('Partial count: 2 of 20 job boards didn’t respond, and 3 matching postings couldn’t be read in time. Try again in a few minutes for a fuller sample.');
+      .toBe('Partial count: 2 of 20 job boards didn’t respond, 2 matching postings couldn’t be read, 1 skipped due to request limits. Try again in a few minutes for a fuller sample.');
   });
   it('uses the singular for one posting', () => {
     expect(partialNote({ boards: { queried: 2, ok: 2 }, detailsFailed: 1, truncated: 0 })).toMatch(/1 matching posting couldn’t/);
@@ -103,9 +103,35 @@ describe('App behaviour', () => {
     submit();
     const tabs = await screen.findAllByRole('tab');
     fireEvent.keyDown(tabs[0], { key: 'End' });
+    const wallet = document.querySelector('.wallet');
+    expect(wallet.textContent).toContain('Kubernetes');
+    expect(wallet.textContent).not.toContain('TypeScript');
     expect(screen.getAllByRole('tab').at(-1).getAttribute('aria-selected')).toBe('true');
     fireEvent.keyDown(screen.getAllByRole('tab').at(-1), { key: 'Home' });
     expect(screen.getAllByRole('tab')[0].getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('restores valid learned dates and ignores damaged entries', async () => {
+    localStorage.setItem('skillmap.learned.v1', JSON.stringify({ docker: '2026-01-01T00:00:00.000Z', typescript: 'corrupt' }));
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => respond({ report: fixture }));
+    render(<App />);
+    addSkill('React');
+    submit();
+    await screen.findByRole('heading', { name: 'Your next three tickets' });
+    const wallet = document.querySelector('.wallet');
+    expect(wallet.textContent).toContain('Docker (learned)');
+    expect(wallet.textContent).toContain('TypeScript (to learn)');
+  });
+
+  it('discloses capped samples even when every board responded', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async url => respond(
+      url === '/api/market' ? { market: baseMarket({ truncated: 3 }) } : { report: fixture },
+    ));
+    render(<App />);
+    addSkill('React');
+    fireEvent.change(roleBox(), { target: { value: 'Backend Engineer' } });
+    submit();
+    expect(await screen.findByText(/3 skipped due to request limits/)).toBeTruthy();
   });
 
   it('labels a partial job-posting count', async () => {
@@ -121,10 +147,11 @@ describe('App behaviour', () => {
 
   it('explains the skill limit instead of silently disabling the field', () => {
     render(<App />);
-    const many = Array.from({ length: LIMITS.maxSkills }, (_, i) => `Skill${i}`).join(',') + ',';
+    const many = Array.from({ length: LIMITS.maxSkills }, (_, i) => `Skill${i}`).join(',') + ',Overflow';
     fireEvent.change(skillsBox(), { target: { value: many } });
     const input = skillsBox();
     expect(input.getAttribute('aria-disabled')).toBe('true');
+    expect(input.value).toBe('');
     expect(input.disabled).toBe(false); // still focusable, so the reason is announced
     const hint = document.getElementById(input.getAttribute('aria-describedby'));
     expect(hint.textContent).toMatch(new RegExp(`Limit of ${LIMITS.maxSkills} skills reached`));

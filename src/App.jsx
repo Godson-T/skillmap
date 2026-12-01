@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Printer, Share2 } from 'lucide-react';
 import { LOCATIONS } from '../shared/options.js';
-import { canonicalSkill, computeSkillGap } from '../shared/skills.js';
+import { normalizeSkillList } from '../shared/skills.js';
 import BookingSlip from './components/BookingSlip.jsx';
 import Logo from './components/Logo.jsx';
 import PostingsBoard from './components/PostingsBoard.jsx';
@@ -19,8 +19,10 @@ const LEARNED_KEY = 'skillmap.learned.v1';
 const loadLearned = () => {
   try {
     const v = JSON.parse(localStorage.getItem(LEARNED_KEY) || '{}');
-    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-  } catch { return {}; }
+    const entries = v && typeof v === 'object' && !Array.isArray(v) ? Object.entries(v) : [];
+    return new Map(entries.filter(([, timestamp]) =>
+      typeof timestamp === 'string' && Number.isFinite(Date.parse(timestamp))));
+  } catch { return new Map(); }
 };
 
 const NAV = [
@@ -147,25 +149,18 @@ export default function App() {
 
   const allSkills = useMemo(() => [...skills, draft.trim()].filter(Boolean), [skills, draft]);
   const runSkills = submitted?.skills ?? allSkills;
-  const learnedLabels = useMemo(() => Object.keys(learned), [learned]);
-  const ownedSkills = useMemo(() => [...runSkills, ...learnedLabels], [runSkills, learnedLabels]);
+  const ownedSkills = useMemo(() => [...runSkills, ...learned.keys()], [runSkills, learned]);
   const locationLabel = (LOCATIONS.find(l => l.value === (submitted?.location ?? location))?.label ?? location).replace(/^\S+\s/, '');
 
-  const gap = useMemo(() => (data ? computeSkillGap(ownedSkills, data.careerPaths) : null), [data, ownedSkills]);
+  const path = data?.careerPaths[tab];
+  const routeSkills = useMemo(() => normalizeSkillList(path?.steps.flatMap(step => step.skillsNeeded)), [path]);
+  const heldIds = useMemo(() => new Set(normalizeSkillList(runSkills).map(skill => skill.id)), [runSkills]);
   const tickets = useMemo(
-    () => (data ? pickNextSkills({ userSkills: runSkills, report: data, path: data.careerPaths[tab], market: marketState.market }) : []),
-    [data, tab, runSkills, marketState.market],
+    () => (data ? pickNextSkills({ userSkills: runSkills, report: data, path, market: marketState.market }) : []),
+    [data, path, runSkills, marketState.market],
   );
-  const routeSkills = useMemo(() => {
-    const seen = new Map();
-    for (const p of data?.careerPaths ?? []) for (const st of p.steps) for (const s of st.skillsNeeded) {
-      const c = canonicalSkill(s); if (c && !seen.has(c.id)) seen.set(c.id, s);
-    }
-    return [...seen.values()];
-  }, [data]);
-
   useEffect(() => {
-    try { localStorage.setItem(LEARNED_KEY, JSON.stringify(learned)); } catch { /* storage unavailable */ }
+    try { localStorage.setItem(LEARNED_KEY, JSON.stringify(Object.fromEntries(learned))); } catch { /* storage unavailable */ }
   }, [learned]);
   useEffect(() => { if (data) mapRef.current?.scrollIntoView({ block: 'start' }); }, [data]);
 
@@ -179,8 +174,9 @@ export default function App() {
   }, [data, submitted, tab, marketState.market, meta]);
 
   const toggleLearned = (id) => setLearned(prev => {
-    const next = { ...prev };
-    if (next[id]) delete next[id]; else next[id] = new Date().toISOString();
+    const next = new Map(prev);
+    if (next.has(id)) next.delete(id);
+    else next.set(id, new Date().toISOString());
     return next;
   });
   const summary = useMemo(
@@ -243,11 +239,12 @@ export default function App() {
     loadMarket(run, ac.signal);
     try {
       const json = await postJSON('/api/analyze', run, { signal: ac.signal });
+      if (ac.signal.aborted) return;
       if (!json.report) throw new ApiError('We couldn’t put together a complete report this time. Please try again.');
       setData(json.report);
       setMeta(json.meta ?? null);
     } catch (err) {
-      if (isAbort(err)) return;
+      if (ac.signal.aborted || isAbort(err)) return;
       setError(err.message);
     } finally {
       if (runRef.current === ac) setLoading(false);
@@ -331,7 +328,7 @@ export default function App() {
                 destination={submitted?.goal} waitingForPostings={marketState.status === 'loading'}
               />
               <div style={{ marginTop: 16 }}>
-                <Wallet gap={gap} learned={learned} routeSkills={routeSkills} />
+                <Wallet heldIds={heldIds} learned={learned} routeSkills={routeSkills} />
               </div>
             </section>
 
@@ -371,7 +368,7 @@ export default function App() {
                 <h2 id="qw-h">Quick wins</h2>
                 <p>Small skills with a big payoff, plus searches to find a course. Links open search results, not vetted courses.</p>
               </div>
-              <QuickWins micro={data.topMicroSkills} routeSkills={routeSkills.slice(0, 12)} />
+              <QuickWins micro={data.topMicroSkills} routeSkills={routeSkills.slice(0, 12).map(skill => skill.label)} />
             </section>
           </>
         )}

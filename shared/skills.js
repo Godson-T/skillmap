@@ -11,7 +11,7 @@ import { SUGGESTED_SKILLS } from './options.js';
 // Skills that commonly appear in model output / job ads but are not in the
 // autocomplete list. They exist only so aliases resolve to a stable label.
 const EXTRA_SKILLS = [
-  'Data Structures & Algorithms', 'Statistics', 'MLOps', 'NLP', 'Computer Vision',
+  'AngularJS', 'Data Structures & Algorithms', 'Statistics', 'MLOps', 'NLP', 'Computer Vision',
   'LLMs', 'R', 'Scala', 'Bash', 'Elasticsearch', 'Snowflake', 'BigQuery', 'Databricks',
   'Serverless', 'Prometheus', 'Grafana', 'Jenkins', 'Unity', 'Unreal Engine', 'Solidity',
   'ROS', 'OpenCV', 'Vector Databases', 'Power BI', 'Tableau', 'Excel', 'Data Visualization',
@@ -24,7 +24,6 @@ const ALIASES = {
   'React': ['reactjs', 'react js'],
   'Next.js': ['next'],
   'Vue.js': ['vue'],
-  'Angular': ['angularjs'],
   'HTML5': ['html'],
   'CSS3': ['css'],
   'Tailwind CSS': ['tailwind'],
@@ -113,7 +112,7 @@ export function canonicalSkill(raw) {
   return { id: squash(k), label: String(raw).trim(), known: false };
 }
 
-const COMPOSITE_SPLIT = /\s*(?:\/|&|,|;|\band\b|\bor\b)\s*/i;
+const COMPOSITE_SPLIT = /\s*(?:&|,|;|\band\b|\bor\b)\s*/i;
 
 /**
  * Expand a possibly-composite skill ("Docker & Kubernetes", "AWS/GCP") into
@@ -125,8 +124,9 @@ export function expandSkill(raw) {
   if (!whole || whole.known) return whole ? [whole] : [];
   const stripped = baseKey(raw).replace(/\s*\([^)]*\)\s*/g, ' ').trim();
   const parts = stripped.split(COMPOSITE_SPLIT).map(p => p.trim()).filter(Boolean);
-  if (parts.length <= 1) return [whole];
-  return parts.map(canonicalSkill).filter(Boolean);
+  if (parts.length > 1) return parts.flatMap(expandSkill);
+  if (stripped.includes('/')) return stripped.split('/').map(canonicalSkill).filter(Boolean);
+  return [whole];
 }
 
 /** Canonicalize a list (or comma-separated string) of skills, de-duplicated by id. */

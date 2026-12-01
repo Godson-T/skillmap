@@ -79,6 +79,19 @@ describe('filters', () => {
     expect(ml('Machine Learning Sales Director')).toBe(false);
     expect(roleMatcher('Cybersecurity Engineer')('Security Analyst')).toBe(true);
   });
+  it('uses whole title tokens for custom roles and accepts object-property names', () => {
+    expect(roleMatcher('Go Developer')('Django Developer')).toBe(false);
+    expect(roleMatcher('Go Developer')('Senior Go Developer')).toBe(true);
+    expect(roleMatcher('C Developer')('C++ Developer')).toBe(false);
+    expect(roleMatcher('C Developer')('Embedded C Developer')).toBe(true);
+    expect(roleMatcher('constructor')('Constructor')).toBe(true);
+  });
+  it('keeps Indiana and broad EMEA listings out of India and EU samples', () => {
+    expect(locationMatcher('India')('Indianapolis, Indiana')).toBe(false);
+    expect(locationMatcher('EU')('Dubai, EMEA')).toBe(false);
+    expect(locationMatcher('EU')('European Union')).toBe(true);
+    expect(locationMatcher('EU')('Northern Ireland')).toBe(false);
+  });
   it('matches custom roles word by word', () => {
     expect(roleMatcher('Quant Developer')('Senior Quant Developer (Rates)')).toBe(true);
     expect(roleMatcher('Quant Developer')('Quant Researcher')).toBe(false);
