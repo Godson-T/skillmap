@@ -10,12 +10,12 @@
   <a href="https://github.com/Godson-T/skillmap/actions/workflows/ci.yml"><img src="https://github.com/Godson-T/skillmap/actions/workflows/ci.yml/badge.svg?branch=main" alt="Continuous integration status for main"></a>
 </p>
 
-[Quick start](#quick-start) · [Configuration](#environment-variables) · [Architecture](#architecture) · [API contract](#api-contract) · [Deployment](#deploying-vercel)
+[Quick start](#quick-start) · [Ticket ranking](#how-tickets-are-ranked) · [Testing](#testing) · [Configuration](#environment-variables) · [Architecture](#architecture) · [API contract](#api-contract) · [Deployment](#deploying-vercel)
 
 ## How it works
 
 1. **Build a plan.** Enter your skills, choose a region, and optionally add a target role. The interactive map opens first. Select a path to see how your current skills connect to the next roles on your timetable.
-2. **Pick your next skill.** Select a station to inspect its connections, see which steps use it, and try a practical checkpoint. When posting evidence is available, the map and tickets show how many sampled jobs mention the skill and where those jobs were sampled.
+2. **Pick your next skill.** On a phone, the **View learning tickets** shortcut at the top of the map names your first recommended skill. Tap it to jump to your tickets. Select a station to inspect its connections, see which steps use it, and try a practical checkpoint. When posting evidence is available, the map and tickets show how many sampled jobs mention the skill and where those jobs were sampled.
 3. **Track progress.** Mark a skill as learned from the map or a ticket. Resume your latest plan in the same browser, refresh the posting sample independently, or share a text summary and print the route.
 
 **Reading the evidence.** Posting counts come from public Greenhouse and Lever boards. The map, timelines, and demand forecasts are AI estimates. If fewer than ten postings match locally, SkillMap labels the broader sample as worldwide.
@@ -24,9 +24,13 @@ Read the [employer skill analysis](docs/employer-skills.md) for the sampled role
 
 ## How tickets are ranked
 
-Open **Why this order?** above the tickets to see each skill's position in the selected path and posting sample. SkillMap adapts reciprocal rank fusion: each list contributes `1 / (60 + rank)`, starting at rank 1. A missing entry contributes zero. The total orders the tickets, with earlier path order breaking ties. The original study evaluated information retrieval; career outcomes have not been benchmarked. [Cormack, Clarke and Büttcher, SIGIR 2009](https://doi.org/10.1145/1571941.1572114)
+Open **Why this order?** above the tickets to see the two inputs for each recommendation. **Path order** follows the first step on the selected path that requires the skill. **Posting rank** follows how often the skill appears in the sampled jobs. SkillMap excludes starting skills and merges aliases before assigning ranks.
 
-Starting skills and duplicate aliases are excluded before assigning ranks. Samples under 30 postings contribute only skills that appear on the selected path. High-impact micro-skills fill any remaining slots. Marking a ticket learned keeps it available to review or undo and updates the path progress indicator.
+With **fewer than 30 postings**, only skills on the selected path receive posting credit. With **30 or more**, a skill found only in postings can also earn a ticket. Without a posting sample, the selected path supplies the ranking.
+
+SkillMap combines the lists using **Reciprocal Rank Fusion**. Each list contributes `1 / (60 + rank)` for a skill it contains, with ranks starting at 1. For example, a skill ranked second on both lists scores `2 / 62`, ahead of a skill ranked first on just one list (`1 / 61`). Earlier path order breaks ties. If fewer than three skills qualify, high-impact AI suggestions can fill the remaining tickets.
+
+Marking a ticket learned updates path progress and keeps the ticket available to review or undo. The original research evaluated search rankings. The effectiveness of this approach for career recommendations still needs user validation. [Original SIGIR paper](https://doi.org/10.1145/1571941.1572114)
 
 ## Quick start
 
@@ -63,8 +67,14 @@ node --use-system-ca node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5180
 | `npm run build` / `npm run preview` | Production build; `preview` also mounts the API |
 | `npm run lint` | ESLint (must pass in CI) |
 | `npm test` | Unit and API-handler tests (Vitest, Groq mocked) |
-| `npm run test:e2e` | Playwright smoke test of form → results (API mocked in-browser) |
+| `npm run test:e2e` | Playwright end-to-end tests for route planning, API errors, and mobile tickets |
 | `npm run boards:check` | Checks which curated job boards currently respond |
+
+### Testing
+
+Run `npm test` to check the ranking formula, alias handling, and the eligibility boundary at 29 and 30 postings alongside the rest of the unit and API tests. Run `npm run test:e2e` for the browser suite after installing its browsers.
+
+The mobile ticket tests use Chromium and WebKit with emulated phone widths of 320, 390, and 412 px. They resume a saved plan, reach the first ticket from the map, mark and unmark a skill, open the ranking explanation, and check for horizontal overflow.
 
 Install the desktop and phone test browsers with `npx playwright install chromium webkit`. To use an existing Chrome, install WebKit with `npx playwright install webkit` and run:
 
