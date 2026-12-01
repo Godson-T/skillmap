@@ -54,6 +54,16 @@ describe('extractSkills / htmlToText', () => {
   });
 });
 
+it('detects concrete AI capabilities without treating generic office terms as AI skills', () => {
+  const skills = extractSkills('LLM evals, vector similarity search, function calling, structured output and LLM tracing');
+  expect([...skills]).toEqual(expect.arrayContaining(['LLM Evaluation', 'Vector Search', 'Tool Calling', 'Structured Outputs', 'AI Observability']));
+  expect(extractSkills('evaluation of employee performance and phone calling')).not.toContain('LLM Evaluation');
+  expect(roleMatcher('AI Engineer')('Software Engineer, Applied AI')).toBe(true);
+  expect(extractSkills('Unity Catalog governance')).not.toContain('Unity');
+  expect(extractSkills('Experience with Unity and C#')).toContain('Unity');
+  expect(roleMatcher('AI Engineer')('Account Executive, Applied AI')).toBe(false);
+});
+
 describe('filters', () => {
   it('matches preset roles on titles and requires a technical title', () => {
     const be = roleMatcher('Backend Engineer');
@@ -99,9 +109,10 @@ describe('createMarketService', () => {
     const r = await svc.skillDemand({ goal: 'Backend Engineer', location: 'India' }, 0);
 
     expect(r).toMatchObject({ source: 'Public Greenhouse and Lever job boards', scope: 'location', sampleSize: 13, lowSample: true, companies: ['Acme', 'Globex'], boards: { queried: 2, ok: 2 } });
-    expect(r.skills[0]).toEqual({ skill: 'Python', count: 9, share: 69 });
-    expect(r.skills.find(s => s.skill === 'Kafka')).toEqual({ skill: 'Kafka', count: 1, share: 8 });
+    expect(r.skills[0]).toMatchObject({ skill: 'Python', count: 9, share: 69, employerCount: 2, example: { company: 'Acme' } });
+    expect(r.skills.find(s => s.skill === 'Kafka')).toMatchObject({ skill: 'Kafka', count: 1, share: 8, employerCount: 1, example: { company: 'Globex' } });
     expect(r.skills.some(s => s.skill === 'Salesforce')).toBe(false);
+    expect(r.postings.slice(0, 2).map(p => p.company)).toEqual(['Acme', 'Globex']);
     expect(r.postings.length).toBeLessThanOrEqual(6);
     expect(r.postings[0].url).toMatch(/^https:\/\//);
   });

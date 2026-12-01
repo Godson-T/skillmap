@@ -1,6 +1,16 @@
 import { canonicalSkill } from '../../shared/skills.js';
 
 const tasks = new Map(Object.entries({
+  'LLM Evaluation': 'Label 20 representative examples. Score two prompt versions against the same rubric and document three regressions or failure cases.',
+  'Data Quality': 'Run one batch with a duplicate, a missing ID, and a conflicting record. Show how each is handled and verify a rerun produces the same output.',
+  RAG: 'Index ten public documents. For ten questions, check whether the retrieved passages support each answer and record unsupported claims.',
+  'Vector Search': 'Label the relevant document for ten queries. Compare keyword and vector retrieval on how often the right document appears in the first three results.',
+  'Context Engineering': 'Run ten tasks with two context budgets. Compare task success and input tokens, then document one case where compression dropped essential evidence.',
+  'Tool Calling': 'Connect a read-only tool to an assistant. Test a valid request, invalid arguments, a timeout, and a duplicate call. Record the expected result for each.',
+  'Structured Outputs': 'Define a response schema and validate 20 outputs. Add tests for missing fields, wrong types, and a safe fallback.',
+  'Human-in-the-loop Review': 'Label ten ambiguous cases for escalation. Run the workflow and report missed escalations and unnecessary reviews separately.',
+  'AI Observability': 'Trace 50 requests to a sample service. Report p95 latency, failures, and cost per successful task before and after one change.',
+  'Prompt Engineering': 'Write a scoring rubric, hold the model fixed, and compare two prompts on the same 20 examples. Save the failures alongside the scores.',
   Docker: 'Containerize a small API and run it from a clean checkout using the README alone.',
   Kubernetes: 'Deploy a two-replica service locally, delete one pod, and verify the service still responds.',
   TypeScript: 'Type an API response and show that the compiler catches a deliberately invalid field.',

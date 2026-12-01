@@ -6,7 +6,7 @@ import { TARGET_ROLES } from '../../shared/options.js';
 const TECH_TITLE = /\bsecurity analyst\b|engineer|developer|scientist|architect|programmer|\bsre\b|tech(nical)? lead/i;
 
 export const ROLE_PATTERNS = {
-  'AI Engineer': /\b(ai|ml|machine learning|llm|genai|generative ai)\b.*\b(engineer|developer)\b|\bapplied (ai|ml)\b/i,
+  'AI Engineer': /^(?=.*\b(ai|ml|machine[ -]learning|llms?|genai)\b)(?=.*\b(engineer|developer|architect)\b)/i,
   'Full Stack Developer': /full[\s-]?stack/i,
   'Backend Engineer': /back[\s-]?end/i,
   'Frontend Engineer': /front[\s-]?end/i,

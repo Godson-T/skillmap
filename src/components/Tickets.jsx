@@ -17,7 +17,9 @@ function Why({ t, location, sample }) {
   if (t.evidence === 'measured') {
     return (
       <>Named in <strong className="num">{t.count} of {t.sample}</strong> real postings for your role{postingScope(t.scope, location)}.
-        {t.alsoOnPath ? ' Also on your timetable.' : ''}</>
+        {t.employerCount > 0 && <> Across {t.employerCount} {t.employerCount === 1 ? 'employer' : 'employers'}.</>}
+        {t.alsoOnPath ? ' Also on your timetable.' : ''}
+        {t.example && <> <a href={t.example.url} target="_blank" rel="noopener noreferrer">See {t.example.company} posting</a>.</>}</>
     );
   }
   return (

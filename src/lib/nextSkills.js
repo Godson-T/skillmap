@@ -27,7 +27,7 @@ export function pickNextSkills({ userSkills, report, market, path = report?.care
   if (market?.sampleSize > 0) {
     for (const s of market.skills ?? []) {
       if (market.sampleSize < LOW_SAMPLE && !pathIds.has(canonicalSkill(s.skill)?.id)) continue;
-      add(s.skill, { evidence: 'measured', count: s.count, sample: market.sampleSize, share: s.share, scope: market.scope });
+      add(s.skill, { evidence: 'measured', count: s.count, sample: market.sampleSize, share: s.share, scope: market.scope, employerCount: s.employerCount, example: s.example });
     }
   }
   for (const st of path?.steps ?? []) for (const sk of st.skillsNeeded ?? []) add(sk, { evidence: 'estimate', role: st.role });

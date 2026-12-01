@@ -25,7 +25,7 @@ test('form → results smoke', async ({ page }) => {
     body: JSON.stringify({ requestId: 'm', market: {
       source: 'Public Greenhouse and Lever job boards', fetchedAt: '2026-10-11T12:00:00.000Z', role: 'Full Stack Developer',
       location: 'India', scope: 'global', localMatches: 3, sampleSize: 25, lowSample: true, companies: ['Acme'],
-      boards: { queried: 20, ok: 19 }, skills: [{ skill: 'Docker', count: 20, share: 80 }], postings: [],
+      boards: { queried: 20, ok: 19 }, skills: [{ skill: 'Docker', count: 20, share: 80, employerCount: 1, example: { company: 'Acme', url: 'https://example.com/docker' } }], postings: [],
     } }),
   }))
 
@@ -104,6 +104,8 @@ test('form → results smoke', async ({ page }) => {
   await expect(page.locator('#postings .source')).toContainText('2026')
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('skillmap.plan.v1')))
   expect(saved.market.fetchedAt).toBe('2026-10-11T12:00:00.000Z')
+  await expect(tickets.getByRole('link', { name: 'See Acme posting' })).toHaveAttribute('href', 'https://example.com/docker')
+  await expect(tickets).toContainText('Across 1 employer.')
   expect(apiRequests).toBe(2)
   let refreshes = 0
   await page.route('**/api/market', async route => {

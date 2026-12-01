@@ -91,7 +91,9 @@ export default function RouteMap({ graph, path, market, locationLabel, learned, 
           </div>
           {skill && <div className="station-actions">
             <p>{stops.length ? path.pathName + ' · ' + stops.map(s => s.role).join(' → ') : 'Outside the selected timetable'}</p>
-            {evidence && <p>{evidence.count} of {market.sampleSize} postings{postingScope(market.scope, locationLabel)} mention this skill.</p>}
+            {evidence && <p>{evidence.count} of {market.sampleSize} postings{postingScope(market.scope, locationLabel)} mention this skill.
+              {evidence.employerCount > 0 && <> Across {evidence.employerCount} {evidence.employerCount === 1 ? 'employer' : 'employers'}.</>}
+              {evidence.example && <> <a href={evidence.example.url} target="_blank" rel="noopener noreferrer">See {evidence.example.company} posting</a>.</>}</p>}
             <p><strong>Checkpoint</strong> {checkpoint(skill.label)}</p>
             {heldIds.has(skill.id) ? <p>In your starting skills</p> :
               <button type="button" className="btn btn-quiet" aria-pressed={Boolean(learned[skill.id])}

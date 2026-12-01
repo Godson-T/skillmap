@@ -164,14 +164,20 @@ export function createMarketService({ fetchImpl = fetch, logger, boards = BOARDS
     const scope = local.length >= MIN_LOCAL_SAMPLE ? 'location' : 'global';
     const chosen = scope === 'location' ? local : roleMatches;
 
-    // Cap per board so one big employer cannot dominate, then overall.
-    const perBoard = new Map();
-    const sample = chosen.filter(p => {
-      const n = perBoard.get(p.company) ?? 0;
-      if (n >= MAX_PER_BOARD) return false;
-      perBoard.set(p.company, n + 1);
-      return true;
-    }).slice(0, MAX_TOTAL);
+    // Interleave companies before applying the shared detail-fetch budget.
+    const batches = new Map();
+    for (const posting of chosen) {
+      if (!batches.has(posting.company)) batches.set(posting.company, []);
+      const batch = batches.get(posting.company);
+      if (batch.length < MAX_PER_BOARD) batch.push(posting);
+    }
+    const sample = [];
+    for (let i = 0; i < MAX_PER_BOARD && sample.length < MAX_TOTAL; i++) {
+      for (const batch of batches.values()) {
+        if (batch[i]) sample.push(batch[i]);
+        if (sample.length === MAX_TOTAL) break;
+      }
+    }
 
     // Cached postings are free; uncached detail fetches are budgeted per request.
     let uncachedBudget = MAX_UNCACHED_DETAILS;
@@ -199,12 +205,21 @@ export function createMarketService({ fetchImpl = fetch, logger, boards = BOARDS
 
     const analysed = budgeted.map((p, i) => ({ p, skills: skillLists[i] })).filter(x => Array.isArray(x.skills));
     const counts = new Map();
-    for (const { skills } of analysed) for (const s of skills) counts.set(s, (counts.get(s) ?? 0) + 1);
+    for (const { p, skills } of analysed) {
+      for (const skill of skills) {
+        if (!counts.has(skill)) counts.set(skill, { skill, count: 0, employers: new Set(), example: { company: p.company, url: p.url } });
+        const tally = counts.get(skill);
+        tally.count++;
+        tally.employers.add(p.company);
+      }
+    }
     const n = analysed.length;
-    const skills = [...counts.entries()]
-      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    const skills = [...counts.values()]
+      .sort((a, b) => b.count - a.count || b.employers.size - a.employers.size || a.skill.localeCompare(b.skill))
       .slice(0, TOP_SKILLS)
-      .map(([skill, count]) => ({ skill, count, share: n ? Math.round((count / n) * 100) : 0 }));
+      .map(({ skill, count, employers, example }) => ({
+        skill, count, share: Math.round(count / n * 100), employerCount: employers.size, example,
+      }));
 
     const degraded = failed.length > 0 || detailsFailed > 0 || detailsSkippedForTime > 0;
     return {

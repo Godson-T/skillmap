@@ -9,7 +9,8 @@ const marketSample = z.object({
   detailsFailed: count.optional(), truncated: count.optional(),
   boards: z.object({ queried: count, ok: count }),
   companies: z.array(z.string()),
-  skills: z.array(z.object({ skill: z.string(), count, share: count })),
+  skills: z.array(z.object({ skill: z.string(), count, share: count, employerCount: count.optional(),
+    example: z.object({ company: z.string(), url: z.url({ protocol: /^https$/ }) }).optional() })),
   postings: z.array(z.object({ title: z.string(), company: z.string(), url: z.url({ protocol: /^https$/ }) })),
 });
 

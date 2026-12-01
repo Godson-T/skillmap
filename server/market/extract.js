@@ -33,7 +33,7 @@ function formPattern(form) {
 
 const MATCHERS = skillSurfaceForms().flatMap(({ label, forms }) => {
   const out = [];
-  if (CASE_SENSITIVE.has(label)) out.push(new RegExp(formPattern(label)));
+  if (CASE_SENSITIVE.has(label)) out.push(new RegExp(formPattern(label) + (label === 'Unity' ? '(?!\\s+[Cc]atalog)' : '')));
   const insensitive = forms.filter(f => !SKIP_FORMS.has(f.toLowerCase()) && !(CASE_SENSITIVE.has(label) && f === label));
   if (insensitive.length) out.push(new RegExp(insensitive.map(formPattern).join('|'), 'i'));
   // Extra explicit forms for skipped short names.

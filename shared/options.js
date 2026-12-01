@@ -25,6 +25,8 @@ export const SUGGESTED_SKILLS = [
   // AI / ML
   'Machine Learning', 'Deep Learning', 'LangChain', 'LlamaIndex',
   'Prompt Engineering', 'RAG', 'Fine-tuning LLMs', 'Hugging Face',
+  'LLM Evaluation', 'Context Engineering', 'Tool Calling', 'Vector Search',
+  'AI Observability', 'Human-in-the-loop Review', 'Structured Outputs', 'Data Quality',
   'TensorFlow', 'PyTorch', 'Scikit-learn', 'OpenAI API', 'Ollama', 'MLflow',
   // Data
   'SQL', 'PostgreSQL', 'MongoDB', 'Redis', 'MySQL', 'SQLite', 'Supabase',
