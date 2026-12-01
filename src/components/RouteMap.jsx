@@ -42,14 +42,14 @@ export default function RouteMap({ graph, path, market, locationLabel, learned, 
     });
   }
 
-  if (!stations.length) return <p className="sheet sheet-pad">This plan has no mapped skills yet.</p>;
+  if (!stations.length) return <p className="sheet sheet-pad">No technical skills are ready to recommend on this path.</p>;
   return (
     <div className="sheet skill-map" onKeyDown={e => {
       if (e.key === 'Escape' && active) { buttons.current.get(selected)?.focus(); setSelected(null); }
     }}>
       <div className="map-legend">
         <span><i className="lg" />Held skill</span>
-        <span><i className="lg ring" />Bridge skill</span>
+        <span><i className="lg ring" />Skill to learn</span>
         <span><i className="lg term" />Target role</span>
         <span><i className="path-key" />On selected path</span>
         <span className="est">{connectionLabel}</span>

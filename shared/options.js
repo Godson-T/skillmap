@@ -16,7 +16,7 @@ export const LOCATION_VALUES = LOCATIONS.map(l => l.value);
 export const SUGGESTED_SKILLS = [
   // Student foundations
   'Programming Fundamentals', 'Debugging and Testing', 'Data Structures & Algorithms',
-  'Algorithm Complexity', 'Operating Systems', 'Computer Networking', 'Object-Oriented Design',
+  'Algorithm Complexity', 'CS Fundamentals', 'Operating Systems', 'Computer Networking', 'Object-Oriented Design',
   'AI Fundamentals', 'Statistics', 'Model Evaluation',
   'Teamwork', 'Written Communication', 'Problem Solving', 'Stakeholder Communication',
   // Core Web

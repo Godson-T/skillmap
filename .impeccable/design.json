@@ -634,8 +634,7 @@
       "**Do** mark every AI-derived figure with a dagger † and italic text, and every AI section with the dashed AI ESTIMATE mark; reserve the solid MEASURED mark and solid bars for counts from real postings.",
       "**Do** put information on sheets (10px radius, sheet fill, blue hairline border, sheet shadow) and lay repeated records out in timetable columns that stack on phones.",
       "**Do** use dashed lines for perforations, unheld items and estimates; solid hairlines for structure.",
-      "**Do** give primary controls a 44px target and a visible rail-blue focus outline.",
-      "**Do** keep the print stylesheet working: stubs print in their card stock, chrome drops out."
+      "**Do** give primary controls a 44px target and a visible rail-blue focus outline."
     ],
     "donts": [
       "**Don't** use signal green, amber or red for anything but state.",

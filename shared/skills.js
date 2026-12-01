@@ -19,6 +19,8 @@ const EXTRA_SKILLS = [
 
 // canonical label -> aliases (case/spacing/punctuation-insensitive)
 const ALIASES = {
+  'CS Fundamentals': ['computer science fundamentals', 'computer science foundations'],
+  'Operating Systems': ['operating system fundamentals'],
   'Teamwork': ['cross-functional collaboration', 'team collaboration', 'work in a team'],
   'Written Communication': ['written communication skills', 'technical writing'],
   'Problem Solving': ['problem-solving skills', 'problem solving skills', 'problem-solving'],

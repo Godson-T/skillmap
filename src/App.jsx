@@ -1,6 +1,6 @@
-import { careerGraph, mergeCareerGraph, planCareer } from './lib/careerRecommendations.js';
+import { planCareer, routeFocus } from './lib/careerRecommendations.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Printer, Share2 } from 'lucide-react';
+import { AlertTriangle, Share2 } from 'lucide-react';
 import { LOCATIONS } from '../shared/options.js';
 import { normalizeSkillList } from '../shared/skills.js';
 import BookingSlip from './components/BookingSlip.jsx';
@@ -104,13 +104,12 @@ function ShareBar({ summary }) {
       await navigator.clipboard.writeText(summary);
       setStatus('Route copied to your clipboard');
     } catch (err) {
-      if (err?.name !== 'AbortError') setStatus('Couldn’t share from this browser. Try Print instead.');
+      if (err?.name !== 'AbortError') setStatus('Couldn’t share from this browser.');
     }
   };
   return (
     <div className="sharebar">
       <button type="button" className="btn btn-quiet" onClick={share}><Share2 size={15} aria-hidden="true" />Share route</button>
-      <button type="button" className="btn btn-quiet" onClick={() => window.print()}><Printer size={15} aria-hidden="true" />Print or save as PDF</button>
       <span className="status" role="status">{status}</span>
     </div>
   );
@@ -251,7 +250,7 @@ export default function App() {
     }
   };
 
-  const combinedGraph = useMemo(() => career && mergeCareerGraph(data.knowledgeGraph, careerGraph(career.graph, career.role)), [data, career]);
+  const focus = useMemo(() => career && routeFocus(career, data.knowledgeGraph), [data, career]);
   const nav = data ? NAV : NAV.slice(0, 1);
 
   return (
@@ -316,10 +315,11 @@ export default function App() {
               </div>
               {tickets.length > 0 && (
                 <a className="map-ticket-jump" href="#tickets">
-                  View learning tickets <span>First up · {tickets[0].skill}</span>
+                  View learning tickets
                 </a>
               )}
-              <RouteMap careerRole={career.role} careerSkills={routeSkills} graph={combinedGraph} connectionLabel="Career prerequisites and AI-estimated connections" path={data.careerPaths[tab]} market={marketState.market}
+              <p className="sheet-sub">Follow the connections from core CS foundations to the main skills for this career path.</p>
+              <RouteMap key={tab} careerRole={career.role} careerSkills={routeSkills} graph={focus.graph} connectionLabel="Career goal and suggested connections" path={data.careerPaths[tab]} market={marketState.market}
                 locationLabel={locationLabel} learned={learned} onToggle={toggleLearned} userSkills={runSkills} />
             </section>
 
@@ -344,6 +344,13 @@ export default function App() {
                 <Wallet heldIds={heldIds} learned={learned} routeSkills={routeSkills} />
               </div>
             </section>
+
+            {focus.softSkills.length > 0 && <section className="section" aria-labelledby="soft-skills-h">
+              <div className="section-head"><h2 id="soft-skills-h">Soft skills</h2></div>
+              <ul className="sheet sheet-pad professional-skills">
+                {focus.softSkills.map(skill => <li key={skill.id}>{skill.label}</li>)}
+              </ul>
+            </section>}
 
             <section className="section" id="timetable" aria-labelledby="timetable-h">
               <div className="section-head">

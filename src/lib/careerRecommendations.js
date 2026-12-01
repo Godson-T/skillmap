@@ -5,6 +5,7 @@ const rankContribution = rank => rank ? 1 / (60 + rank) : 0;
 const programming = 'Programming Fundamentals';
 const structures = 'Data Structures & Algorithms';
 const complexity = 'Algorithm Complexity';
+const foundations = ['CS Fundamentals', 'Operating Systems', structures];
 
 export const prerequisites = new Map(Object.entries({
   'Debugging and Testing': [programming],
@@ -46,7 +47,7 @@ export function planCareer(path, goal, completed, market) {
   const role = goal?.trim() || path.steps.at(-1)?.role || path.pathName;
   const specific = profiles.find(([pattern]) => pattern.test(role))?.[1] ?? [structures, 'Written Communication'];
   const pathLabels = normalizeSkillList(path.steps.flatMap(step => step.skillsNeeded)).map(s => s.label);
-  const labels = curriculumSkills([...pathLabels, ...specific, programming, 'Problem Solving', 'Teamwork', 'AI Fundamentals']);
+  const labels = curriculumSkills([...pathLabels, ...specific, programming, 'Problem Solving', 'Teamwork', 'AI Fundamentals', ...foundations]);
   const core = new Set(labels.map(label => canonicalSkill(label).id));
   if (market?.sampleSize >= LOW_SAMPLE) {
     for (const item of market.skills ?? []) {
@@ -55,7 +56,7 @@ export function planCareer(path, goal, completed, market) {
   }
   const tasks = curriculumSkills(labels).map(canonicalSkill);
   const result = recommend(tasks, completed, market, core);
-  return { ...result, tasks, role };
+  return { ...result, tasks, role, pathIds: new Set(pathLabels.map(label => canonicalSkill(label).id)) };
 }
 
 export function curriculumSkills(labels) {
@@ -183,29 +184,33 @@ export function careerGraph(graph, goal, source) {
   return { nodes, edges };
 }
 
-export function mergeCareerGraph(report, study) {
-  if (!study) return report;
-  const nodes = [...report.nodes];
-  const bySkill = new Map(nodes.map(n => [(n.type === 'target' ? 'goal:' : '') + canonicalSkill(n.label).id, n.id]));
-  const ids = new Set(nodes.map(n => n.id));
-  const mapping = new Map();
-  for (const node of study.nodes) {
-    const key = (node.type === 'target' ? 'goal:' : '') + canonicalSkill(node.label).id;
-    let id = bySkill.get(key);
-    if (id === undefined) {
-      id = 'study:' + node.id;
-      while (ids.has(id)) id += ':';
-      ids.add(id);
-      bySkill.set(key, id);
-      nodes.push({ ...node, id });
+// Unclassified labels from free-text reports stay in the full career plan.
+const professional = new Set([
+  'Teamwork', 'Written Communication', 'Stakeholder Communication', 'Problem Solving',
+  'Communication', 'Leadership', 'Collaboration', 'Time Management', 'Critical Thinking',
+  'Adaptability', 'Conflict Resolution', 'Presentation Skills', 'Active Listening',
+].map(label => canonicalSkill(label).id));
+
+export function routeFocus(career, source) {
+  const ready = career.ordered.filter(skill => career.availableNow.has(skill.id));
+  const foundationIds = new Set(foundations.map(label => canonicalSkill(label).id));
+  const technical = career.ordered.filter(skill => skill.known && !professional.has(skill.id) && !foundationIds.has(skill.id));
+  const pathSkills = technical.filter(skill => career.pathIds?.has(skill.id));
+  const main = (pathSkills.length ? pathSkills : technical).slice(0, 3);
+  const visible = new Set([...main.map(s => s.id), ...foundationIds]);
+  const held = new Set(career.graph.nodes.filter(n => n.type === 'current').map(n => n.id));
+  const parents = career.graph.edges.filter(e => visible.has(e.to) && held.has(e.from) && !visible.has(e.from));
+  for (const id of [...new Set(parents.map(e => e.from))].slice(0, 2)) visible.add(id);
+  const nodes = career.graph.nodes.filter(n => visible.has(n.id));
+  const edges = career.graph.edges.filter(e => visible.has(e.from) && visible.has(e.to));
+  const cs = canonicalSkill('CS Fundamentals').id;
+  if (visible.has(cs) && nodes.some(n => n.id === cs)) {
+    for (const node of nodes) {
+      if (node.id !== cs && foundationIds.has(node.id)) edges.push({ from: cs, to: node.id, label: 'foundation area' });
     }
-    mapping.set(node.id, id);
   }
-  const edges = new Map(report.edges.map(e => [JSON.stringify([e.from, e.to]), e]));
-  for (const e of study.edges) {
-    const from = mapping.get(e.from), to = mapping.get(e.to);
-    const key = JSON.stringify([from, to]);
-    if (from !== to && (e.label === 'prerequisite' || !edges.has(key))) edges.set(key, { ...e, from, to });
-  }
-  return { nodes, edges: [...edges.values()] };
+  return {
+    graph: careerGraph({ nodes, edges }, career.role, source),
+    softSkills: ready.filter(skill => professional.has(skill.id)),
+  };
 }

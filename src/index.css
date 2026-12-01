@@ -422,12 +422,6 @@ table.tt { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   .graph-track, .graph-node { transition: none; }
   .graph-trace { animation: none; }
 }
-@media print {
-  .graph-window { max-height: none; overflow: visible; }
-  .graph-canvas { min-width: 0 !important; height: auto !important; }
-  .graph-track.muted { opacity: 1; }
-  .graph-detail { display: none; }
-}
 .map-legend { border-bottom: 1px solid var(--rule); display: flex; gap: 16px; flex-wrap: wrap; padding: 12px 22px; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule); align-items: center; }
 .map-legend span { display: inline-flex; align-items: center; gap: 7px; }
 .lg { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--rail); }
@@ -512,14 +506,6 @@ table.tt { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   table.tt.qw.stack td.wide { grid-column: 1 / -1; }
   .specimen { grid-template-columns: minmax(0, 1fr); }
 }
-@media print {
-  .topbar, .slip, .sharebar, .punch, .stub-links, .yt, .postings, .footer .no-print { display: none !important; }
-  body { background: #fff; }
-  .page { padding: 0; }
-  .section { break-inside: avoid; }
-  .sheet { box-shadow: none; }
-  .stub { filter: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -533,3 +519,5 @@ table.tt { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .study-evidence form { display: grid; gap: .65rem; }
 .study-evidence textarea { resize: vertical; }
 .study-evidence button { justify-self: start; }
+
+.professional-skills { display: flex; flex-wrap: wrap; gap: .5rem 2rem; list-style: inside disc; }

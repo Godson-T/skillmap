@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { careerGraph, planCareer, profiles, curriculumSkills, mergeCareerGraph, recommend } from '../src/lib/careerRecommendations.js';
+import { routeFocus, planCareer, profiles, curriculumSkills, recommend } from '../src/lib/careerRecommendations.js';
 import { extractSkills } from '../server/market/extract.js';
 import { canonicalSkill } from '../shared/skills.js';
 
@@ -23,15 +23,13 @@ describe('personalized study ranking', () => {
     expect(result.ordered.some(t => t.id === id('Docker') || held.has(t.id))).toBe(false);
     expect(recommend(tasks, held, null).ordered[0].label).toBe('Python');
   });
-  it('unlocks evaluation after mastery and merges aliases without duplicate edges', () => {
+  it('unlocks evaluation after mastery and focuses its map on the unlocked skill', () => {
     const tasks = queue(['Model Evaluation']);
     const done = new Set(tasks.filter(t => t.label !== 'Model Evaluation').map(t => t.id));
     const result = recommend(tasks, done, null);
     expect([...result.availableNow]).toEqual([id('Model Evaluation')]);
-    const graph = careerGraph(result.graph, 'ML Engineer');
-    const merged = mergeCareerGraph({ nodes: [{ id: 'saved', label: 'ML', type: 'bridge' }], edges: [] }, graph);
-    expect(merged.edges.some(e => e.from === 'saved' && e.to === 'study:' + id('Model Evaluation'))).toBe(true);
-    expect(new Set(merged.nodes.map(n => n.id)).size).toBe(merged.nodes.length);
+    const focus = routeFocus({ ...result, role: 'ML Engineer' });
+    expect(focus.graph.nodes.map(n => n.label)).toContain('Model Evaluation');
   });
 });
 
@@ -60,4 +58,15 @@ it('deduplicates aliases across the career path and posting evidence', () => {
     { sampleSize: 30, skills: ['JS', 'JavaScript'].map(skill => ({ skill, count: 5 })) });
   expect(result.tickets[0]).toMatchObject({ skill: 'JavaScript', pathRank: 1, marketRank: 1 });
   expect(result.tasks.filter(t => t.id === id('JS'))).toHaveLength(1);
+});
+
+it('keeps the three highest ready technical skills and separates soft skills even when demand ranks them first', () => {
+  const skills = ['Teamwork', 'Git', 'SQL', 'Docker', 'Model Evaluation', 'Statistics', 'Linux', 'Leadership'];
+  const career = planCareer({ steps: [{ skillsNeeded: skills }] }, 'Data Engineer',
+    new Set([id('Programming Fundamentals')]), { sampleSize: 8, skills: [{ skill: 'Teamwork', count: 7 }] });
+  const focus = routeFocus(career, { nodes: [{ id: 'soft', label: 'Teamwork' }], edges: [] });
+  expect(focus.graph.nodes.map(n => n.label)).toEqual(expect.arrayContaining(['Git', 'SQL', 'CS Fundamentals', 'Operating Systems', 'Data Structures & Algorithms', 'Data Engineer']));
+  expect(focus.graph.nodes.map(n => n.label)).not.toContain('Teamwork');
+  expect(focus.graph.edges).toContainEqual({ from: id('CS Fundamentals'), to: id('Operating Systems'), label: 'foundation area' });
+  expect(focus.softSkills.map(s => s.label)).toEqual(expect.arrayContaining(['Teamwork', 'Leadership']));
 });

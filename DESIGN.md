@@ -244,8 +244,6 @@ Grids: the results lead is two-thirds tickets / one-third readiness (`2fr 1fr`);
 
 Breakpoints: 960px (grids collapse to one column, slip to two) and 720px (tickets stack, timetable rows stack into grid entries, route map turns vertical, legend stacks). Spacing steps observed: 4, 6, 8, 10, 12, 14, 16, 20, 22, 24, 28, 36, 48, 72px. Touch targets are 44px for primary controls and 34px for quiet buttons and punch buttons.
 
-Print is a supported layout: chrome, form, share and links are removed, sheets lose shadows, stubs keep their card-stock colour.
-
 ## Elevation & Depth
 
 Three flat planes: platform ground, sheets resting on it, tickets resting on sheets or the ground. Depth is cool, soft and ambient, tinted with rail-blue or ink, never black and never offset hard.
@@ -321,7 +319,6 @@ Bordered 6px boxes with an icon at left; warning variant in amber bg, #e2b65f bo
 - **Do** put information on sheets (10px radius, sheet fill, blue hairline border, sheet shadow) and lay repeated records out in timetable columns that stack on phones.
 - **Do** use dashed lines for perforations, unheld items and estimates; solid hairlines for structure.
 - **Do** give primary controls a 44px target and a visible rail-blue focus outline.
-- **Do** keep the print stylesheet working: stubs print in their card stock, chrome drops out.
 
 ### Don't:
 - **Don't** use signal green, amber or red for anything but state.

@@ -16,7 +16,7 @@
 
 1. **Build a plan.** Enter your skills, choose a region, and optionally add a target role. The interactive map opens first. Select a path to see how your current skills connect to the next roles on your timetable.
 2. **Pick your next skill.** On a phone, the **View learning tickets** shortcut at the top of the map names your first recommended skill. Tap it to jump to your tickets. Select a station to inspect its connections, see which steps use it, and try a practical checkpoint. When posting evidence is available, the map and tickets show how many sampled jobs mention the skill and where those jobs were sampled.
-3. **Track progress.** Mark a skill as learned from the map or a ticket. Resume your latest plan in the same browser, refresh the posting sample independently, or share a text summary and print the route.
+3. **Track progress.** Mark a skill as learned from the map or a ticket. Resume your latest plan in the same browser, refresh the posting sample independently, or share a text summary.
 
 **Reading the evidence.** Posting counts come from public Greenhouse and Lever boards. The map, timelines, and demand forecasts are AI estimates. If fewer than ten postings match locally, SkillMap labels the broader sample as worldwide.
 
@@ -25,6 +25,8 @@ The [employer skill analysis](docs/employer-skills.md) records the posting sampl
 ## How tickets are ranked
 
 Select a target career and path. SkillMap combines the path requirements with role-specific CS, AI and professional skills, then expands their prerequisites. For example, an ML engineer's route includes statistics and model evaluation, while a platform engineer's route emphasizes operating systems and networking. Custom roles use their generated path and shared foundations.
+
+The route map connects CS Fundamentals, Operating Systems, and Data Structures & Algorithms to the target role alongside up to three ranked technical skills. It includes up to two directly related prerequisites the learner already holds. A separate Soft skills section lists relevant professional skills still to learn.
 
 The recommender filters out starting and learned skills. A priority queue and Kahn’s topological traversal identify the skills a learner can start now. Among eligible skills, Reciprocal Rank Fusion adds `1 / (60 + rank)` for each available signal: career-path order and frequency in the sampled postings. Under 30 postings, only skills from the career curriculum receive posting credit. Larger samples can introduce additional skills. A missing posting sample leaves curriculum recommendations available. The map and wallet share the same skill IDs, so completing a ticket updates the recommendations and preserves its evidence under **Completed career tickets**. [Kahn, 1962](https://doi.org/10.1145/368996.369025) · [Cormack et al., SIGIR 2009](https://doi.org/10.1145/1571941.1572114)
 
