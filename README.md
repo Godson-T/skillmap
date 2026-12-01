@@ -20,7 +20,7 @@
 
 **Reading the evidence.** Posting counts come from public Greenhouse and Lever boards. The map, timelines, and demand forecasts are AI estimates. If fewer than ten postings match locally, SkillMap labels the broader sample as worldwide.
 
-Read the [employer skill analysis](docs/employer-skills.md) for the sampled roles, posting counts, and practical exercises behind the AI recommendations. The [product brief](PRODUCT.md) and [design system](DESIGN.md) describe the planner. Earlier [verification results](docs/archive/verification.md) and [feature notes](docs/archive/feature-notes.md) are archived for reference.
+The [employer skill analysis](docs/employer-skills.md) records the posting sample and practical exercises. The [roadmap](docs/roadmap.md) tracks proposed features and acceptance checks. The [design system](DESIGN.md) documents the interface.
 
 ## How tickets are ranked
 
@@ -31,6 +31,14 @@ With **fewer than 30 postings**, only skills on the selected path receive postin
 SkillMap combines the lists using **Reciprocal Rank Fusion**. Each list contributes `1 / (60 + rank)` for a skill it contains, with ranks starting at 1. For example, a skill ranked second on both lists scores `2 / 62`, ahead of a skill ranked first on just one list (`1 / 61`). Earlier path order breaks ties. If fewer than three skills qualify, high-impact AI suggestions can fill the remaining tickets.
 
 Marking a ticket learned updates path progress and keeps the ticket available to review or undo. The original research evaluated search rankings. The effectiveness of this approach for career recommendations still needs user validation. [Original SIGIR paper](https://doi.org/10.1145/1571941.1572114)
+
+## Student study weeks
+
+Choose **Plan your first study week** on the home page, or add **Selected route tickets** after generating a career plan. Enter a weekly time budget and edit the minutes remaining for each checkpoint. The planner allocates time in queue order, splits a checkpoint at the budget limit, and highlights the first task you can start today. Log actual practice separately from marking a checkpoint learned. The budget renews every seven local calendar days and unfinished minutes carry forward.
+
+Expand **Checkpoint evidence** on a ticket or weekly task to save a project URL, a reproduction command, and an observed result. The same skill shares its evidence across routes and study weeks on this browser. For Docker, record the repository, the command you ran from a clean checkout, and how you checked that the API responded.
+
+The first-year track starts with programming, debugging, and basic data structures. Internship preparation adds algorithm complexity, Git, and SQL. The job-prep track includes design, databases, operating systems, and networking. These are editable study queues for software preparation. The sequencing draws on the undergraduate curriculum and student interview guidance. [ACM/IEEE-CS/AAAI CS2023](https://csed.acm.org/sdf-cs-core/) · [Amazon student and graduate software engineering preparation](https://www.amazon.jobs/content/en/career-programs/university/sde)
 
 ## Quick start
 

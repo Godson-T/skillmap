@@ -524,3 +524,20 @@ table.tt { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+.study-week h2, .study-week h3 { font-family: var(--font-cond); }
+.study-week h3 { margin-top: 1.5rem; }
+.study-week p { margin: .45rem 0 .8rem; max-width: 65ch; }
+.study-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem 1rem; }
+.study-controls label, .study-evidence label { display: grid; gap: .25rem; font-weight: 600; }
+.study-controls input { width: 9rem; }
+.study-controls input, .study-controls select, .study-evidence input, .study-evidence textarea { border: 1px solid var(--rule); border-radius: 5px; background: var(--sheet); color: var(--ink); padding: .55rem; font: inherit; max-width: 100%; min-width: 0; }
+.study-queue { padding-left: 1.6rem; }
+.study-queue li { border-top: 1px solid var(--rule); padding: 1rem 0; }
+.study-evidence { padding: .6rem 0; font-size: .9rem; }
+.stub > .study-evidence { padding: .2rem 1rem .8rem; }
+.study-evidence summary { cursor: pointer; font-weight: 600; padding: .5rem 0; }
+.study-evidence form { display: grid; gap: .65rem; }
+.study-evidence textarea { resize: vertical; }
+.study-evidence button { justify-self: start; }
+.study-queue li > .btn { margin: .5rem .5rem .25rem 0; }

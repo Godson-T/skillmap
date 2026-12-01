@@ -1,3 +1,4 @@
+import TicketEvidence from './TicketEvidence.jsx';
 import { checkpoint } from '../lib/checkpoint.js';
 import { Check, Ticket } from 'lucide-react';
 import { postingScope } from '../lib/marketCopy.js';
@@ -42,6 +43,7 @@ export function Stub({ t, serial, destination, learnedOn, onToggle, location, sa
       </div>
       <p className="stub-why"><Why t={t} location={location} sample={sample} /></p>
       {!sample && <p className="ticket-checkpoint"><strong>Practice checkpoint</strong> {checkpoint(t.skill)}</p>}
+      {!sample && <TicketEvidence id={t.id} skill={t.skill} />}
       <div className="stub-foot">
         {!sample && (
           <>

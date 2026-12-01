@@ -6,6 +6,7 @@ import BookingSlip from './components/BookingSlip.jsx';
 import Logo from './components/Logo.jsx';
 import PostingsBoard from './components/PostingsBoard.jsx';
 import QuickWins from './components/QuickWins.jsx';
+import StudyWeek from './components/StudyWeek.jsx';
 import RouteMap from './components/RouteMap.jsx';
 import Signals from './components/Signals.jsx';
 import { NextTickets, Stub, Wallet } from './components/Tickets.jsx';
@@ -271,7 +272,7 @@ export default function App() {
         <div className="intro" id="plan">
           <div>
             <h1>Plan the route from the skills you have to the role you want</h1>
-            <p>Tell us where you’re starting and where you’re headed. You’ll get your next three skills to learn, a timetable for getting there, and what real job postings ask for.</p>
+            <p>Starting college? <a href="#study-week">Plan your first study week</a> with no prior skills. For a career route, enter your skills below. You’ll get your next three skills to learn, a timetable for getting there, and what real job postings ask for.</p>
           </div>
         </div>
 
@@ -345,6 +346,8 @@ export default function App() {
             </section>
           </>
         )}
+
+        <StudyWeek tickets={tickets} learned={learned} held={heldIds} onToggle={toggleLearned} />
 
         {marketState.status !== 'idle' && (
           <section className="section" id="postings" aria-label="Real job postings">
