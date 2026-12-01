@@ -1,5 +1,6 @@
-import { canonicalSkill } from '../../shared/skills.js';
-import { rankContribution } from './nextSkills.js';
+import { LOW_SAMPLE } from '../../shared/options.js';
+import { canonicalSkill, normalizeSkillList } from '../../shared/skills.js';
+const rankContribution = rank => rank ? 1 / (60 + rank) : 0;
 
 const programming = 'Programming Fundamentals';
 const structures = 'Data Structures & Algorithms';
@@ -30,14 +31,32 @@ export const prerequisites = new Map(Object.entries({
   Kubernetes: ['Docker'],
 }));
 
-export const curricula = {
-  'First year': { skills: [programming, 'Debugging and Testing', structures, 'AI Fundamentals'] },
-  'Internship prep': { role: 'Software Engineer', skills: [structures, complexity, 'Debugging and Testing', 'Git', 'SQL', 'AI Fundamentals'] },
-  'Job prep': { role: 'Software Engineer', skills: [structures, complexity, 'Object-Oriented Design', 'SQL', 'Operating Systems', 'Computer Networking'] },
-  'Backend engineering': { role: 'Backend Engineer', skills: [structures, 'SQL', 'REST APIs', 'Debugging and Testing', 'Docker'] },
-  'Data engineering': { role: 'Data Engineer', skills: ['SQL', 'Python', 'Data Quality', 'Statistics', 'Machine Learning'] },
-  'AI and machine learning': { role: 'Machine Learning Engineer', skills: ['Python', 'Statistics', 'AI Fundamentals', 'Machine Learning', 'Model Evaluation', 'Deep Learning'] },
-};
+// Select a foundation profile for the requested role. Its generated path supplies
+// the specific tools and requirements, including for custom career titles.
+export const profiles = [
+  [/machine learning|\bai\b|data scien|computer vision|\bnlp\b/i, ['Statistics', 'Machine Learning', 'Model Evaluation', 'Stakeholder Communication']],
+  [/data engineer|analytics|database/i, ['SQL', 'Data Quality', 'Statistics', 'AI Fundamentals', 'Stakeholder Communication']],
+  [/platform|cloud|devops|reliability|network|security/i, ['Operating Systems', 'Computer Networking', 'Debugging and Testing', 'Written Communication']],
+  [/manager|tech lead|architect/i, ['System Design', 'AI Fundamentals', 'Stakeholder Communication', 'Written Communication']],
+  [/frontend|front.end|mobile|ios|android/i, [structures, 'Debugging and Testing', 'Written Communication']],
+  [/backend|full.stack|software|developer|engineer/i, [structures, 'SQL', 'Debugging and Testing', 'Written Communication']],
+];
+
+export function planCareer(path, goal, completed, market) {
+  const role = goal?.trim() || path.steps.at(-1)?.role || path.pathName;
+  const specific = profiles.find(([pattern]) => pattern.test(role))?.[1] ?? [structures, 'Written Communication'];
+  const pathLabels = normalizeSkillList(path.steps.flatMap(step => step.skillsNeeded)).map(s => s.label);
+  const labels = curriculumSkills([...pathLabels, ...specific, programming, 'Problem Solving', 'Teamwork', 'AI Fundamentals']);
+  const core = new Set(labels.map(label => canonicalSkill(label).id));
+  if (market?.sampleSize >= LOW_SAMPLE) {
+    for (const item of market.skills ?? []) {
+      if (item.count > 0) labels.push(item.skill);
+    }
+  }
+  const tasks = curriculumSkills(labels).map(canonicalSkill);
+  const result = recommend(tasks, completed, market, core);
+  return { ...result, tasks, role };
+}
 
 export function curriculumSkills(labels) {
   const skills = new Map();
@@ -84,7 +103,7 @@ function frontier(before) {
   };
 }
 
-export function recommend(tasks, completed, market) {
+export function recommend(tasks, completed, market, core = null) {
   const byId = new Map(tasks.map(t => [t.id, t]));
   const children = new Map(tasks.map(t => [t.id, []]));
   const pending = new Map();
@@ -118,8 +137,8 @@ export function recommend(tasks, completed, market) {
     }
     pending.set(task.id, count);
     if (completed.has(task.id)) continue;
-    gapRanks.set(task.id, gapRanks.size + 1);
-    scores.set(task.id, rankContribution(gapRanks.size) + rankContribution(rank.get(task.id)));
+    if (!core || core.has(task.id)) gapRanks.set(task.id, gapRanks.size + 1);
+    scores.set(task.id, rankContribution(gapRanks.get(task.id)) + rankContribution(rank.get(task.id)));
     if (!count) { availableNow.add(task.id); ready.push(task); }
   }
   const ordered = [];
@@ -164,7 +183,7 @@ export function careerGraph(graph, goal, source) {
   return { nodes, edges };
 }
 
-export function mergeStudyGraph(report, study) {
+export function mergeCareerGraph(report, study) {
   if (!study) return report;
   const nodes = [...report.nodes];
   const bySkill = new Map(nodes.map(n => [(n.type === 'target' ? 'goal:' : '') + canonicalSkill(n.label).id, n.id]));

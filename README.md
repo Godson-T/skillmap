@@ -24,26 +24,11 @@ The [employer skill analysis](docs/employer-skills.md) records the posting sampl
 
 ## How tickets are ranked
 
-Open **Why this order?** above the tickets to see the two inputs for each recommendation. **Path order** follows the first step on the selected path that requires the skill. **Posting rank** follows how often the skill appears in the sampled jobs. SkillMap excludes starting skills and merges aliases before assigning ranks.
+Select a target career and path. SkillMap combines the path requirements with role-specific CS, AI and professional skills, then expands their prerequisites. For example, an ML engineer's route includes statistics and model evaluation, while a platform engineer's route emphasizes operating systems and networking. Custom roles use their generated path and shared foundations.
 
-With **fewer than 30 postings**, only skills on the selected path receive posting credit. With **30 or more**, a skill found only in postings can also earn a ticket. Without a posting sample, the selected path supplies the ranking.
+The recommender filters out starting and learned skills. A priority queue and Kahn’s topological traversal identify the skills a learner can start now. Among eligible skills, Reciprocal Rank Fusion adds `1 / (60 + rank)` for each available signal: career-path order and frequency in the sampled postings. Under 30 postings, only skills from the career curriculum receive posting credit. Larger samples can introduce additional skills. A missing posting sample leaves curriculum recommendations available. The map and wallet share the same skill IDs, so completing a ticket updates the recommendations and preserves its evidence under **Completed career tickets**. [Kahn, 1962](https://doi.org/10.1145/368996.369025) · [Cormack et al., SIGIR 2009](https://doi.org/10.1145/1571941.1572114)
 
-SkillMap combines the lists using **Reciprocal Rank Fusion**. Each list contributes `1 / (60 + rank)` for a skill it contains, with ranks starting at 1. For example, a skill ranked second on both lists scores `2 / 62`, ahead of a skill ranked first on just one list (`1 / 61`). Earlier path order breaks ties. If fewer than three skills qualify, high-impact AI suggestions can fill the remaining tickets.
-
-Marking a ticket learned updates path progress and keeps the ticket available to review or undo. The original research evaluated search rankings. The effectiveness of this approach for career recommendations still needs user validation. [Original SIGIR paper](https://doi.org/10.1145/1571941.1572114)
-
-## Student study weeks
-
-Choose a preparation track and weekly hours on the home page. First-year students can start with no prior skills and no AI report. Internship, job-prep, backend, data engineering, and AI/ML tracks supply different requirements. After generating a career report, choose **Selected career path** to plan its requirements. Applying a different track replaces the queue and preserves estimates for overlapping skills and time already logged this week.
-
-**Start today** highlights an eligible skill gap. Open **Practice and estimate** to adjust its remaining time or log practice. Unfinished minutes carry into the next seven-day period. Marking a skill learned updates both the queue and the interactive map. Evidence fields live on career tickets. Study plans and progress stay in the current browser.
-
-### How weekly recommendations work
-
-1. Expand the chosen curriculum or career path with its authored prerequisites. The graph includes CS foundations such as programming, debugging and DSA. AI/ML students progress through statistics, Python and AI fundamentals before machine learning and evaluation. The sequences are SkillMap design choices informed by the undergraduate curriculum. [ACM/IEEE-CS/AAAI CS2023 knowledge areas](https://csed.acm.org/knowledge-areas/)
-2. Exclude starting and learned skills from the queue. Use Kahn’s topological traversal to order outstanding prerequisites before dependent tasks. The same prerequisite edges appear in the study map and augment a matching career report. Its tickets also switch to the top three ready skill gaps and refresh as students mark progress. Model-generated associations provide context only. [Kahn, *Topological Sorting of Large Networks*, 1962](https://doi.org/10.1145/368996.369025)
-3. Among eligible skills, combine curriculum rank and posting-frequency rank with Reciprocal Rank Fusion, using the ticket formula above. Count only skills relevant to this track. A matching posting sample can raise SQL ahead of another ready skill, but it cannot put model evaluation ahead of machine learning. A missing sample leaves the curriculum usable. The first-year track uses curriculum priorities until a career track is chosen. [Cormack, Clarke and Büttcher, SIGIR 2009](https://cormack.uwaterloo.ca/cormack/cormacksigir09-rrf.pdf)
-4. Allocate the unspent weekly budget in that order. Later tasks can be scheduled conditionally, while **Start today** requires completed prerequisites. The research establishes graph ordering and search-rank fusion. Student learning outcomes for this combination still need evaluation.
+**Reading the evidence.** A measured ticket shows the number of matching postings in the sample. The shared dictionary recognizes explicit phrases such as *technical writing*, *cross-functional collaboration*, and *AI literacy*. A curriculum recommendation can appear without a posting count. The foundation choices draw on undergraduate CS guidelines and employer research on graduate hiring. The ranking has not been validated against student career outcomes. [CS2023 knowledge areas](https://csed.acm.org/knowledge-areas/) · [NACE Job Outlook 2026 Spring Update, p. 21](https://www.naceweb.org/docs/default-source/default-document-library/2026/publication/research-report/2026-job-outlook-report-spring-update.pdf#page=21)
 
 ## Quick start
 

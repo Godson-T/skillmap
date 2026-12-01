@@ -1,4 +1,4 @@
-import { mergeStudyGraph } from './lib/studyGraph.js';
+import { careerGraph, mergeCareerGraph, planCareer } from './lib/careerRecommendations.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Printer, Share2 } from 'lucide-react';
 import { LOCATIONS } from '../shared/options.js';
@@ -7,15 +7,14 @@ import BookingSlip from './components/BookingSlip.jsx';
 import Logo from './components/Logo.jsx';
 import PostingsBoard from './components/PostingsBoard.jsx';
 import QuickWins from './components/QuickWins.jsx';
-import StudyWeek from './components/StudyWeek.jsx';
 import RouteMap from './components/RouteMap.jsx';
 import Signals from './components/Signals.jsx';
 import { NextTickets, Stub, Wallet } from './components/Tickets.jsx';
 import Timetable from './components/Timetable.jsx';
-import { pickNextSkills } from './lib/nextSkills.js';
 import { postingScope } from './lib/marketCopy.js';
 import { ApiError, isAbort, postJSON } from './lib/api.js';
 
+const EMPTY_TICKETS = [];
 const PLAN_KEY = 'skillmap.plan.v1';
 const LEARNED_KEY = 'skillmap.learned.v1';
 const loadLearned = () => {
@@ -155,14 +154,11 @@ export default function App() {
   const locationLabel = (LOCATIONS.find(l => l.value === (submitted?.location ?? location))?.label ?? location).replace(/^\S+\s/, '');
 
   const path = data?.careerPaths[tab];
-  const routeSkills = useMemo(() => normalizeSkillList(path?.steps.flatMap(step => step.skillsNeeded)), [path]);
   const heldIds = useMemo(() => new Set(normalizeSkillList(runSkills).map(skill => skill.id)), [runSkills]);
-  const [studyGraph, setStudyGraph] = useState(null);
-  const routeTickets = useMemo(
-    () => (data ? pickNextSkills({ userSkills: runSkills, report: data, path, market: marketState.market }) : []),
-    [data, path, runSkills, marketState.market],
-  );
-  const tickets = studyGraph?.tickets ?? routeTickets;
+  const career = useMemo(() => path && planCareer(path, submitted?.goal, new Set([...heldIds, ...learned.keys()]), marketState.market),
+    [path, submitted?.goal, heldIds, learned, marketState.market]);
+  const routeSkills = career?.tasks ?? [];
+  const tickets = career?.tickets ?? EMPTY_TICKETS;
   useEffect(() => {
     try { localStorage.setItem(LEARNED_KEY, JSON.stringify(Object.fromEntries(learned))); } catch { /* storage unavailable */ }
   }, [learned]);
@@ -255,10 +251,7 @@ export default function App() {
     }
   };
 
-  const combinedGraph = useMemo(() => data && mergeStudyGraph(data.knowledgeGraph, studyGraph?.graph), [data, studyGraph]);
-  const studyWeek = <StudyWeek path={path} reportGraph={data?.knowledgeGraph} goal={submitted?.goal}
-    location={submitted?.location ?? location} marketState={marketState} onGraph={setStudyGraph} learned={learned} held={heldIds} onToggle={toggleLearned} />;
-
+  const combinedGraph = useMemo(() => career && mergeCareerGraph(data.knowledgeGraph, careerGraph(career.graph, career.role)), [data, career]);
   const nav = data ? NAV : NAV.slice(0, 1);
 
   return (
@@ -279,11 +272,10 @@ export default function App() {
         <div className="intro" id="plan">
           <div>
             <h1>Plan the route from the skills you have to the role you want</h1>
-            <p>Starting college? <a href="#study-week">Plan your first study week</a> with no prior skills. For a career route, enter your skills below. You’ll get your next three skills to learn, a timetable for getting there, and what real job postings ask for.</p>
+            <p>Enter your current skills and the career you want to prepare for. Explore its foundations, see what employers mention, and choose your next skill.</p>
           </div>
         </div>
 
-        {!data && studyWeek}
         <BookingSlip
           skills={skills} setSkills={setSkills} draft={draft} setDraft={setDraft}
           goal={goal} setGoal={setGoal} location={location} setLocation={setLocation}
@@ -327,19 +319,27 @@ export default function App() {
                   View learning tickets <span>First up · {tickets[0].skill}</span>
                 </a>
               )}
-              <RouteMap graph={combinedGraph} connectionLabel={studyGraph ? "Curriculum prerequisites and AI-estimated connections" : undefined} path={data.careerPaths[tab]} market={marketState.market}
+              <RouteMap careerRole={career.role} careerSkills={routeSkills} graph={combinedGraph} connectionLabel="Career prerequisites and AI-estimated connections" path={data.careerPaths[tab]} market={marketState.market}
                 locationLabel={locationLabel} learned={learned} onToggle={toggleLearned} userSkills={runSkills} />
             </section>
 
             <section className="section" id="tickets" tabIndex={-1} aria-labelledby="tickets-h">
               <div className="section-head">
-                <h2 id="tickets-h">{studyGraph?.tickets ? 'Your next study tickets' : 'Your next three tickets'}</h2>
+                <h2 id="tickets-h">Your next three tickets</h2>
                 <ShareBar summary={summary} />
               </div>
               <NextTickets
                 tickets={tickets} learned={learned} onToggle={toggleLearned} locationLabel={locationLabel}
                 destination={submitted?.goal} waitingForPostings={marketState.status === 'loading'}
               />
+              {routeSkills.some(s => learned.has(s.id)) && <div className="sheet sheet-pad">
+                <h3>Completed career tickets</h3>
+                <ul className="tickets" aria-label="Completed career tickets">
+                  {routeSkills.filter(s => learned.has(s.id)).map((s, i) =>
+                    <Stub key={s.id} t={{ id: s.id, skill: s.label, evidence: 'study', study: true }} serial={i + 1}
+                      destination={career.role} learnedOn={learned.get(s.id)} onToggle={toggleLearned} />)}
+                </ul>
+              </div>}
               <div style={{ marginTop: 16 }}>
                 <Wallet heldIds={heldIds} learned={learned} routeSkills={routeSkills} />
               </div>
@@ -355,7 +355,6 @@ export default function App() {
           </>
         )}
 
-        {data && studyWeek}
 
         {marketState.status !== 'idle' && (
           <section className="section" id="postings" aria-label="Real job postings">

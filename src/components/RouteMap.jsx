@@ -15,7 +15,7 @@ function subscribe(resize) {
 const isVertical = () => phone()?.matches ?? false;
 const types = { current: 'Held skill', bridge: 'Bridge skill', target: 'Target role' };
 
-export default function RouteMap({ graph, path, market, locationLabel, learned, onToggle, userSkills, connectionLabel = 'AI-estimated connections †' }) {
+export default function RouteMap({ graph, path, market, locationLabel, learned, onToggle, userSkills, careerSkills, careerRole, connectionLabel = 'AI-estimated connections †' }) {
   const vertical = useSyncExternalStore(subscribe, isVertical, () => false);
   const { stations, edges, width, height } = useMemo(() => routeStations(graph, vertical), [graph, vertical]);
   const [selected, setSelected] = useState(null);
@@ -27,6 +27,7 @@ export default function RouteMap({ graph, path, market, locationLabel, learned, 
   const heldIds = useMemo(() => new Set(normalizeSkillList(userSkills).map(s => s.id)), [userSkills]);
   const skill = active && active.type !== 'target' ? canonicalSkill(active.label) : null;
   const stops = skill ? steps.filter(s => normalizeSkillList(s.skillsNeeded).some(item => item.id === skill.id)) : [];
+  const careerFoundation = skill && careerSkills?.some(item => item.id === skill.id);
   const evidence = skill && market?.skills.find(s => canonicalSkill(s.skill)?.id === skill.id);
   const links = active ? edges.filter(e => e.from === selected || e.to === selected) : [];
   const neighbors = new Set(links.flatMap(e => [e.from, e.to]));
@@ -90,7 +91,7 @@ export default function RouteMap({ graph, path, market, locationLabel, learned, 
             </button>
           </div>
           {skill && <div className="station-actions">
-            <p>{stops.length ? path.pathName + ' · ' + stops.map(s => s.role).join(' → ') : 'Outside the selected timetable'}</p>
+            <p>{stops.length ? path.pathName + ' · ' + stops.map(s => s.role).join(' → ') : careerFoundation ? 'Career preparation · ' + careerRole : 'Outside the selected timetable'}</p>
             {evidence && <p>{evidence.count} of {market.sampleSize} postings{postingScope(market.scope, locationLabel)} mention this skill.
               {evidence.employerCount > 0 && <> Across {evidence.employerCount} {evidence.employerCount === 1 ? 'employer' : 'employers'}.</>}
               {evidence.example && <> <a href={evidence.example.url} target="_blank" rel="noopener noreferrer">See {evidence.example.company} posting</a>.</>}</p>}

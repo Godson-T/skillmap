@@ -14,7 +14,7 @@ const fmtDay = (iso) => {
 
 function Why({ t, location, sample }) {
   if (sample) return <>Named in <strong className="num">{t.count} of {t.sample}</strong> postings in this example.</>;
-  if (t.evidence === 'study') return <>Your study track includes this checkpoint. Its prerequisites are complete.</>;
+  if (t.evidence === 'study') return <>This checkpoint develops a skill for your selected career.</>;
   if (t.evidence === 'measured') {
     return (
       <>Named in <strong className="num">{t.count} of {t.sample}</strong> real postings for your role{postingScope(t.scope, location)}.
@@ -35,12 +35,12 @@ export function Stub({ t, serial, destination, learnedOn, onToggle, location, sa
   const punched = Boolean(learnedOn);
   return (
     <li className={`stub${punched ? ' is-punched' : ''}`}>
-      {!sample && <div className="ticket-position"><span>Priority {serial}</span><span>{punched ? 'Completed' : 'To learn'}</span></div>}
+      {!sample && <div className="ticket-position"><span>{punched ? 'Career ticket' : 'Priority ' + serial}</span><span>{punched ? 'Completed' : 'To learn'}</span></div>}
       <div className="stub-head">
         <h3 className="stub-skill">{t.skill}</h3>
         {t.evidence === 'measured'
           ? <span className="mark mark-measured">Measured</span>
-          : <span className="mark mark-estimate">{t.study ? 'Study track' : 'AI estimate'}</span>}
+          : <span className="mark mark-estimate">{t.study ? 'Career foundation' : 'AI estimate'}</span>}
       </div>
       <p className="stub-why"><Why t={t} location={location} sample={sample} /></p>
       {!sample && <p className="ticket-checkpoint"><strong>Practice checkpoint</strong> {checkpoint(t.skill)}</p>}
@@ -80,7 +80,7 @@ export function NextTickets({ tickets, learned, onToggle, locationLabel, destina
     <div>
       <details className="ticket-ranking">
         <summary>Why this order?</summary>
-        {tickets[0].study && <p>These tickets come from your weekly track. Completed skills and checkpoints with outstanding prerequisites are excluded.</p>}
+        {tickets[0].study && <p>These tickets are ranked for your selected career. Completed skills and checkpoints with outstanding prerequisites are excluded.</p>}
         <p>Reciprocal Rank Fusion combines the selected path order and the posting frequency rank. A skill on both lists can rise above a skill on just one. With fewer than 30 postings, only skills on the selected path receive posting credit.</p>
         <p>The research evaluated search rankings. Its effectiveness for career recommendations still needs user validation. <a href="https://doi.org/10.1145/1571941.1572114">Original SIGIR paper</a>.</p>
         <table>

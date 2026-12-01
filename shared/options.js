@@ -18,6 +18,7 @@ export const SUGGESTED_SKILLS = [
   'Programming Fundamentals', 'Debugging and Testing', 'Data Structures & Algorithms',
   'Algorithm Complexity', 'Operating Systems', 'Computer Networking', 'Object-Oriented Design',
   'AI Fundamentals', 'Statistics', 'Model Evaluation',
+  'Teamwork', 'Written Communication', 'Problem Solving', 'Stakeholder Communication',
   // Core Web
   'JavaScript', 'TypeScript', 'React', 'Next.js', 'Vue.js', 'Angular', 'Svelte',
   'HTML5', 'CSS3', 'Tailwind CSS', 'Framer Motion', 'Three.js', 'WebGL',

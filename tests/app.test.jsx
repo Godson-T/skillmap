@@ -62,6 +62,7 @@ describe('App: slip → tickets → timetable', () => {
       url === '/api/market' ? { requestId: 'm1', market } : { requestId: 'r1', report: fixture, meta: { estimate: true, disclaimer: 'Test disclaimer.' } },
     ));
     render(<App />);
+    addSkill('Operating Systems');
     addSkill('JavaScript');
     addSkill('React');
     fireEvent.change(screen.getByRole('combobox', { name: /target role/i }), { target: { value: 'Full Stack Developer' } });
@@ -71,7 +72,7 @@ describe('App: slip → tickets → timetable', () => {
     await screen.findByText('What real job postings ask for');
 
     const body = JSON.parse(fetchMock.mock.calls.find(c => c[0] === '/api/analyze')[1].body);
-    expect(body).toEqual({ skills: ['JavaScript', 'React'], goal: 'Full Stack Developer', location: 'US' });
+    expect(body).toEqual({ skills: ['Operating Systems', 'JavaScript', 'React'], goal: 'Full Stack Developer', location: 'US' });
     expect(JSON.parse(fetchMock.mock.calls.find(c => c[0] === '/api/market')[1].body)).toEqual({ goal: 'Full Stack Developer', location: 'US' });
 
     // Tickets: measured picks first (Docker, Go from postings), then the AI route

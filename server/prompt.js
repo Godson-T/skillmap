@@ -31,6 +31,7 @@ Rules:
   state percentages or statistics as facts. Give brief qualitative reasons instead.
 - Match skills to the actual work of the target role. For applied AI, consider retrieval, evaluation, tool integration and operating services. For AI data infrastructure, emphasize data quality and retrieval; for evaluation roles, emphasize rubrics, datasets and regression testing. For other roles, include AI skills only when they serve a concrete role task.
 - For a beginner or software internship target, sequence programming and debugging before data structures, algorithm complexity and role-specific projects. Fit systems and database topics to the role and the student’s starting skills.
+- Include foundational CS and professional skills in career steps where useful. Match AI literacy, statistics and model evaluation to concrete role tasks.
 - Put prerequisites before advanced skills. Prefer a specific capability such as "LLM Evaluation" or "Vector Search" over "AI". Avoid presenting a particular vendor or framework as an industry requirement.
 - roi: describe the expected career upside qualitatively (e.g. "opens mid-level backend roles"); no salary figures.
 - Keep reasons to one or two sentences, warm and encouraging in tone.

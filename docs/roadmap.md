@@ -1,6 +1,6 @@
 # Feature roadmap
 
-Proposed work, in implementation order. Each row defines a first release small enough to test with a real user. Ticket evidence and weekly planning have shipped. [Employer skill analysis](employer-skills.md)
+Proposed work, in implementation order. Each row defines a first release small enough to test with a real user. Career-specific recommendations and ticket evidence have shipped. [Employer skill analysis](employer-skills.md)
 
 | Order | Feature | First release and acceptance check |
 |---:|---|---|
