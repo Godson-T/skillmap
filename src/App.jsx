@@ -313,11 +313,16 @@ export default function App() {
                   </select>
                 </div>
               </div>
+              {tickets.length > 0 && (
+                <a className="map-ticket-jump" href="#tickets">
+                  View learning tickets <span>First up · {tickets[0].skill}</span>
+                </a>
+              )}
               <RouteMap graph={data.knowledgeGraph} path={data.careerPaths[tab]} market={marketState.market}
                 locationLabel={locationLabel} learned={learned} onToggle={toggleLearned} userSkills={runSkills} />
             </section>
 
-            <section className="section" id="tickets" aria-labelledby="tickets-h">
+            <section className="section" id="tickets" tabIndex={-1} aria-labelledby="tickets-h">
               <div className="section-head">
                 <h2 id="tickets-h">Your next three tickets</h2>
                 <ShareBar summary={summary} />

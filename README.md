@@ -66,8 +66,7 @@ node --use-system-ca node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5180
 | `npm run test:e2e` | Playwright smoke test of form → results (API mocked in-browser) |
 | `npm run boards:check` | Checks which curated job boards currently respond |
 
-The E2E test needs a Chromium. Either run `npx playwright install chromium`, or point
-it at an existing Chrome:
+Install the desktop and phone test browsers with `npx playwright install chromium webkit`. To use an existing Chrome, install WebKit with `npx playwright install webkit` and run:
 
 ```bash
 PW_CHROMIUM_PATH=/path/to/chrome npm run test:e2e

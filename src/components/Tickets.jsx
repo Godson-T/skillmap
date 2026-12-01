@@ -69,7 +69,7 @@ export function NextTickets({ tickets, learned, onToggle, locationLabel, destina
   if (!tickets.length) {
     return (
       <div className="sheet sheet-pad">
-        <p className="sheet-sub">You already hold every skill this route asks for. Try a more senior target role.</p>
+        <p className="sheet-sub">{waitingForPostings ? 'Checking postings for additional skills…' : 'No additional skills to recommend for this route.'}</p>
       </div>
     );
   }
@@ -77,7 +77,8 @@ export function NextTickets({ tickets, learned, onToggle, locationLabel, destina
     <div>
       <details className="ticket-ranking">
         <summary>Why this order?</summary>
-        <p>Skills rise when they appear early on your path and frequently in job postings. The table shows each skill’s position after filtering out starting skills and ineligible posting matches.</p>
+        <p>Reciprocal Rank Fusion combines the selected path order and the posting frequency rank. A skill on both lists can rise above a skill on just one. With fewer than 30 postings, only skills on the selected path receive posting credit.</p>
+        <p>The research evaluated search rankings. Its effectiveness for career recommendations still needs user validation. <a href="https://doi.org/10.1145/1571941.1572114">Original SIGIR paper</a>.</p>
         <table>
           <caption className="sr-only">Inputs to the ticket ranking</caption>
           <thead><tr><th scope="col">Skill</th><th scope="col">Path order</th><th scope="col">Posting rank</th></tr></thead>

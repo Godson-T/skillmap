@@ -44,3 +44,11 @@ it('counts aliases once per source and fills remaining slots with unique micro-s
   expect(tickets[0].score).toBeCloseTo(2 / 61, 12);
   expect(tickets[1].marketRank).toBeUndefined();
 });
+
+it.each([29, 30])('applies the posting eligibility boundary at %i postings', sampleSize => {
+  const path = { steps: [{ role: 'Developer', skillsNeeded: ['Git', 'Docker'] }] };
+  const market = { sampleSize, skills: [{ skill: 'Go', count: 20 }, { skill: 'Docker', count: 10 }] };
+  const tickets = pickNextSkills({ path, market });
+  expect(tickets[0]).toMatchObject({ skill: 'Docker', pathRank: 2, marketRank: sampleSize < 30 ? 1 : 2 });
+  expect(tickets.map(t => t.skill)).toEqual(sampleSize < 30 ? ['Docker', 'Git'] : ['Docker', 'Git', 'Go']);
+});

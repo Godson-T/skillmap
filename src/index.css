@@ -476,7 +476,13 @@ table.tt { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   .grid-main, .grid-2 { grid-template-columns: minmax(0, 1fr); }
   .tickets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+.map-ticket-jump { display: none; }
 @media (max-width: 720px) {
+  .map-ticket-jump { display: grid; padding: 10px 14px; margin-bottom: 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); font-weight: 700; overflow-wrap: anywhere; }
+  .map-ticket-jump span { font-size: 13px; font-weight: 400; }
+  .stub-links a, .punch { display: inline-flex; align-items: center; min-height: 44px; }
+  .stub-why { padding-right: 16px; }
+  .stub-print, .ticket-ranking th { overflow-wrap: anywhere; }
   body { font-size: 15px; }
   .topbar-inner { padding: 0 16px; gap: 14px; }
   .page { padding: 20px 16px 56px; }
@@ -485,7 +491,7 @@ table.tt { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   .slip-body { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .slip-head { padding: 10px 16px; }
   .tickets { grid-template-columns: minmax(0, 1fr); }
-  .stub { min-height: 0; }
+  .stub { min-height: 0; -webkit-mask: none; mask: none; filter: none; box-shadow: var(--shadow-stub); }
   .legend { grid-template-columns: minmax(0, 1fr); }
   .legend > div + div { border-left: 0; border-top: 1px solid var(--rule); }
   .sheet-pad { padding: 16px; }
