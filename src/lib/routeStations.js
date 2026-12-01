@@ -8,7 +8,9 @@ export function routeStations(graph, vertical = false) {
     adjacent.get(e.from).push(e.to);
     adjacent.get(e.to).push(e.from);
   }
-  const queue = nodes.filter(n => n.type === 'current').map(n => n.id);
+  const incoming = new Set(edges.map(e => e.to));
+  const starts = nodes.filter(n => n.type === 'current');
+  const queue = (starts.length ? starts : nodes.filter(n => !incoming.has(n.id) && n.type !== 'target')).map(n => n.id);
   const distance = new Map(queue.map(id => [id, 0]));
   for (let i = 0; i < queue.length; i++) {
     const id = queue[i];

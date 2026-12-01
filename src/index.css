@@ -541,3 +541,6 @@ table.tt { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .study-evidence textarea { resize: vertical; }
 .study-evidence button { justify-self: start; }
 .study-queue li > .btn { margin: .5rem .5rem .25rem 0; }
+
+.study-queue summary, .weekly-map > summary { cursor: pointer; padding-block: .55rem; font-weight: 600; }
+.weekly-map { margin-block: 1rem; }

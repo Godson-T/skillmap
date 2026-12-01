@@ -1,11 +1,5 @@
 import { canonicalSkill } from '../../shared/skills.js';
 
-export const tracks = {
-  'First year': ['Programming Fundamentals', 'Debugging and Testing', 'Data Structures & Algorithms'],
-  'Internship prep': ['Data Structures & Algorithms', 'Algorithm Complexity', 'Git', 'SQL'],
-  'Job prep': ['Algorithm Complexity', 'Object-Oriented Design', 'SQL', 'Operating Systems', 'Computer Networking'],
-};
-
 // Local calendar days stay consecutive even across daylight-saving changes.
 export function calendarDay(date = new Date()) {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
@@ -46,6 +40,6 @@ export function readWeek(raw, today) {
         !Number.isSafeInteger(p.spent) || p.spent < 0 || !Array.isArray(p.tasks)) return empty;
     const tasks = p.tasks.filter(t => t && typeof t.label === 'string' && canonicalSkill(t.label)?.id === t.id &&
       Number.isInteger(t.remaining) && t.remaining >= 0 && t.remaining <= 10080);
-    return currentWeek({ ...empty, start: p.start, budget: p.budget, spent: p.spent, tasks }, today);
+    return currentWeek({ ...empty, start: p.start, budget: p.budget, spent: p.spent, tasks, ...(typeof p.track === 'string' && { track: p.track }), ...(typeof p.goal === 'string' && { goal: p.goal }), ...(typeof p.pathName === 'string' && { pathName: p.pathName }) }, today);
   } catch { return empty; }
 }

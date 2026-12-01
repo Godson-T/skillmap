@@ -15,7 +15,7 @@ function subscribe(resize) {
 const isVertical = () => phone()?.matches ?? false;
 const types = { current: 'Held skill', bridge: 'Bridge skill', target: 'Target role' };
 
-export default function RouteMap({ graph, path, market, locationLabel, learned, onToggle, userSkills }) {
+export default function RouteMap({ graph, path, market, locationLabel, learned, onToggle, userSkills, connectionLabel = 'AI-estimated connections †' }) {
   const vertical = useSyncExternalStore(subscribe, isVertical, () => false);
   const { stations, edges, width, height } = useMemo(() => routeStations(graph, vertical), [graph, vertical]);
   const [selected, setSelected] = useState(null);
@@ -51,7 +51,7 @@ export default function RouteMap({ graph, path, market, locationLabel, learned, 
         <span><i className="lg ring" />Bridge skill</span>
         <span><i className="lg term" />Target role</span>
         <span><i className="path-key" />On selected path</span>
-        <span className="est">AI-estimated connections †</span>
+        <span className="est">{connectionLabel}</span>
       </div>
       <div className="graph-window">
         <svg className="graph-canvas" viewBox={`0 0 ${width} ${height}`}

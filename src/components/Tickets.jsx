@@ -14,6 +14,7 @@ const fmtDay = (iso) => {
 
 function Why({ t, location, sample }) {
   if (sample) return <>Named in <strong className="num">{t.count} of {t.sample}</strong> postings in this example.</>;
+  if (t.evidence === 'study') return <>Your study track includes this checkpoint. Its prerequisites are complete.</>;
   if (t.evidence === 'measured') {
     return (
       <>Named in <strong className="num">{t.count} of {t.sample}</strong> real postings for your role{postingScope(t.scope, location)}.
@@ -39,7 +40,7 @@ export function Stub({ t, serial, destination, learnedOn, onToggle, location, sa
         <h3 className="stub-skill">{t.skill}</h3>
         {t.evidence === 'measured'
           ? <span className="mark mark-measured">Measured</span>
-          : <span className="mark mark-estimate">AI estimate</span>}
+          : <span className="mark mark-estimate">{t.study ? 'Study track' : 'AI estimate'}</span>}
       </div>
       <p className="stub-why"><Why t={t} location={location} sample={sample} /></p>
       {!sample && <p className="ticket-checkpoint"><strong>Practice checkpoint</strong> {checkpoint(t.skill)}</p>}
@@ -79,6 +80,7 @@ export function NextTickets({ tickets, learned, onToggle, locationLabel, destina
     <div>
       <details className="ticket-ranking">
         <summary>Why this order?</summary>
+        {tickets[0].study && <p>These tickets come from your weekly track. Completed skills and checkpoints with outstanding prerequisites are excluded.</p>}
         <p>Reciprocal Rank Fusion combines the selected path order and the posting frequency rank. A skill on both lists can rise above a skill on just one. With fewer than 30 postings, only skills on the selected path receive posting credit.</p>
         <p>The research evaluated search rankings. Its effectiveness for career recommendations still needs user validation. <a href="https://doi.org/10.1145/1571941.1572114">Original SIGIR paper</a>.</p>
         <table>
@@ -87,7 +89,7 @@ export function NextTickets({ tickets, learned, onToggle, locationLabel, destina
           <tbody>{tickets.map(t => <tr key={t.id}><th scope="row">{t.skill}</th>
             <td>{t.pathRank ?? '—'}</td><td>{t.marketRank ?? '—'}</td></tr>)}</tbody>
         </table>
-        <p>A dash means the list contributed no rank. High-impact AI suggestions fill any open slots.</p>
+        <p>A dash means the list contributed no rank.{!tickets[0].study && ' High-impact AI suggestions fill any open slots.'}</p>
       </details>
       <ol className="tickets" aria-label="Next skills to learn">
         {tickets.map((t, i) => (

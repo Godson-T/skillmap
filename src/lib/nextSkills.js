@@ -3,7 +3,7 @@ import { canonicalSkill, normalizeSkillList } from '../../shared/skills.js';
 import { LOW_SAMPLE } from '../../shared/options.js';
 
 // Reciprocal rank fusion (Cormack et al., SIGIR 2009); see the README.
-const rankContribution = rank => rank ? 1 / (60 + rank) : 0;
+export const rankContribution = rank => rank ? 1 / (60 + rank) : 0;
 
 export function pickNextSkills({ userSkills, report, market, path = report?.careerPaths?.[0], limit = 3 }) {
   const have = new Set(normalizeSkillList(userSkills).map(s => s.id));

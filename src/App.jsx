@@ -1,3 +1,4 @@
+import { mergeStudyGraph } from './lib/studyGraph.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Printer, Share2 } from 'lucide-react';
 import { LOCATIONS } from '../shared/options.js';
@@ -86,7 +87,7 @@ function Specimen() {
 
 function routeSummary({ goal, locationLabel, tickets, path }) {
   const lines = [`My SkillMap route${goal ? ` to ${goal}` : ''} (${locationLabel})`, '', 'Next skills to learn:'];
-  tickets.forEach((t, i) => lines.push(`${i + 1}. ${t.skill}${t.evidence === 'measured' ? ` (in ${t.count} of ${t.sample} real postings${postingScope(t.scope, locationLabel)})` : ' (AI suggestion)'}`));
+  tickets.forEach((t, i) => lines.push(`${i + 1}. ${t.skill}${t.evidence === 'measured' ? ` (in ${t.count} of ${t.sample} real postings${postingScope(t.scope, locationLabel)})` : t.study ? ' (study checkpoint)' : ' (AI suggestion)'}`));
   if (path) {
     let m = 0;
     lines.push('', `Timetable, ${path.pathName}:`);
@@ -156,10 +157,12 @@ export default function App() {
   const path = data?.careerPaths[tab];
   const routeSkills = useMemo(() => normalizeSkillList(path?.steps.flatMap(step => step.skillsNeeded)), [path]);
   const heldIds = useMemo(() => new Set(normalizeSkillList(runSkills).map(skill => skill.id)), [runSkills]);
-  const tickets = useMemo(
+  const [studyGraph, setStudyGraph] = useState(null);
+  const routeTickets = useMemo(
     () => (data ? pickNextSkills({ userSkills: runSkills, report: data, path, market: marketState.market }) : []),
     [data, path, runSkills, marketState.market],
   );
+  const tickets = studyGraph?.tickets ?? routeTickets;
   useEffect(() => {
     try { localStorage.setItem(LEARNED_KEY, JSON.stringify(Object.fromEntries(learned))); } catch { /* storage unavailable */ }
   }, [learned]);
@@ -252,6 +255,10 @@ export default function App() {
     }
   };
 
+  const combinedGraph = useMemo(() => data && mergeStudyGraph(data.knowledgeGraph, studyGraph?.graph), [data, studyGraph]);
+  const studyWeek = <StudyWeek path={path} reportGraph={data?.knowledgeGraph} goal={submitted?.goal}
+    location={submitted?.location ?? location} marketState={marketState} onGraph={setStudyGraph} learned={learned} held={heldIds} onToggle={toggleLearned} />;
+
   const nav = data ? NAV : NAV.slice(0, 1);
 
   return (
@@ -276,6 +283,7 @@ export default function App() {
           </div>
         </div>
 
+        {!data && studyWeek}
         <BookingSlip
           skills={skills} setSkills={setSkills} draft={draft} setDraft={setDraft}
           goal={goal} setGoal={setGoal} location={location} setLocation={setLocation}
@@ -319,13 +327,13 @@ export default function App() {
                   View learning tickets <span>First up · {tickets[0].skill}</span>
                 </a>
               )}
-              <RouteMap graph={data.knowledgeGraph} path={data.careerPaths[tab]} market={marketState.market}
+              <RouteMap graph={combinedGraph} connectionLabel={studyGraph ? "Curriculum prerequisites and AI-estimated connections" : undefined} path={data.careerPaths[tab]} market={marketState.market}
                 locationLabel={locationLabel} learned={learned} onToggle={toggleLearned} userSkills={runSkills} />
             </section>
 
             <section className="section" id="tickets" tabIndex={-1} aria-labelledby="tickets-h">
               <div className="section-head">
-                <h2 id="tickets-h">Your next three tickets</h2>
+                <h2 id="tickets-h">{studyGraph?.tickets ? 'Your next study tickets' : 'Your next three tickets'}</h2>
                 <ShareBar summary={summary} />
               </div>
               <NextTickets
@@ -347,7 +355,7 @@ export default function App() {
           </>
         )}
 
-        <StudyWeek tickets={tickets} learned={learned} held={heldIds} onToggle={toggleLearned} />
+        {data && studyWeek}
 
         {marketState.status !== 'idle' && (
           <section className="section" id="postings" aria-label="Real job postings">
