@@ -2,34 +2,45 @@ import { canonicalSkill, normalizeSkillList } from '../../shared/skills.js';
 
 import { LOW_SAMPLE } from '../../shared/options.js';
 
-/**
- * Pick the next skills to learn, measured evidence first.
- *  1. Skills real postings for the target role mention most that the user lacks (measured).
- *  2. Skills the selected career path needs that the user lacks (estimate).
- *  3. High-impact AI micro-skills (estimate).
- * @returns {Array<{ id: string, skill: string, evidence: 'measured'|'estimate', count?: number, sample?: number, share?: number, role?: string, alsoOnPath: boolean }>}
- */
+// Reciprocal rank fusion (Cormack et al., SIGIR 2009); see the README.
+const rankContribution = rank => rank ? 1 / (60 + rank) : 0;
+
 export function pickNextSkills({ userSkills, report, market, path = report?.careerPaths?.[0], limit = 3 }) {
   const have = new Set(normalizeSkillList(userSkills).map(s => s.id));
   const requirements = (path?.steps ?? []).flatMap(step =>
     normalizeSkillList(step.skillsNeeded).map(skill => ({ ...skill, role: step.role })));
-  const pathIds = new Set(requirements.map(skill => skill.id));
-  const out = [];
-  const seen = new Set();
-  const add = (raw, extra) => {
-    const c = canonicalSkill(raw);
-    if (!c || have.has(c.id) || seen.has(c.id) || out.length >= limit) return;
-    seen.add(c.id);
-    out.push({ id: c.id, skill: c.label, alsoOnPath: pathIds.has(c.id), ...extra });
-  };
+  const candidates = new Map();
+  for (const { id, label, role } of requirements) {
+    if (have.has(id) || candidates.has(id)) continue;
+    candidates.set(id, { id, skill: label, role, evidence: 'estimate', alsoOnPath: true, pathRank: candidates.size + 1 });
+  }
 
+  let marketRank = 0;
   if (market?.sampleSize > 0) {
-    for (const s of market.skills ?? []) {
-      if (market.sampleSize < LOW_SAMPLE && !pathIds.has(canonicalSkill(s.skill)?.id)) continue;
-      add(s.skill, { evidence: 'measured', count: s.count, sample: market.sampleSize, share: s.share, scope: market.scope, employerCount: s.employerCount, example: s.example });
+    for (const item of market.skills ?? []) {
+      const skill = canonicalSkill(item.skill);
+      if (!skill || have.has(skill.id) || !(item.count > 0)) continue;
+      const existing = candidates.get(skill.id);
+      if (existing?.marketRank || (market.sampleSize < LOW_SAMPLE && !existing)) continue;
+      candidates.set(skill.id, {
+        ...existing, id: skill.id, skill: skill.label, evidence: 'measured',
+        alsoOnPath: Boolean(existing), marketRank: ++marketRank,
+        count: item.count, sample: market.sampleSize, share: item.share,
+        scope: market.scope, employerCount: item.employerCount, example: item.example,
+      });
     }
   }
-  for (const { label, role } of requirements) add(label, { evidence: 'estimate', role });
-  for (const m of (report?.topMicroSkills ?? []).filter(x => x.impact === 'High')) add(m.skill, { evidence: 'estimate', role: null });
-  return out;
+  const ranked = [...candidates.values()].map(ticket => ({
+    ...ticket, score: rankContribution(ticket.pathRank) + rankContribution(ticket.marketRank),
+  })).sort((a, b) => b.score - a.score || (a.pathRank ?? Infinity) - (b.pathRank ?? Infinity));
+
+  for (const item of report?.topMicroSkills ?? []) {
+    if (ranked.length >= limit) break;
+    const skill = canonicalSkill(item.skill);
+    if (item.impact !== 'High' || !skill || have.has(skill.id) || candidates.has(skill.id)) continue;
+    const ticket = { id: skill.id, skill: skill.label, evidence: 'estimate', alsoOnPath: false };
+    candidates.set(skill.id, ticket);
+    ranked.push(ticket);
+  }
+  return ranked.slice(0, Math.max(0, limit));
 }

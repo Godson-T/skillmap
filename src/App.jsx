@@ -322,7 +322,6 @@ export default function App() {
                 <h2 id="tickets-h">Your next three tickets</h2>
                 <ShareBar summary={summary} />
               </div>
-              <p className="sheet-sub" style={{ margin: '-4px 0 14px' }}>Start here. Measured picks come from real postings; the rest are AI suggestions from your route.</p>
               <NextTickets
                 tickets={tickets} learned={learned} onToggle={toggleLearned} locationLabel={locationLabel}
                 destination={submitted?.goal} waitingForPostings={marketState.status === 'loading'}

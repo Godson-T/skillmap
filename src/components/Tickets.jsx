@@ -33,6 +33,7 @@ export function Stub({ t, serial, destination, learnedOn, onToggle, location, sa
   const punched = Boolean(learnedOn);
   return (
     <li className={`stub${punched ? ' is-punched' : ''}`}>
+      {!sample && <div className="ticket-position"><span>Priority {serial}</span><span>{punched ? 'Completed' : 'To learn'}</span></div>}
       <div className="stub-head">
         <h3 className="stub-skill">{t.skill}</h3>
         {t.evidence === 'measured'
@@ -40,7 +41,7 @@ export function Stub({ t, serial, destination, learnedOn, onToggle, location, sa
           : <span className="mark mark-estimate">AI estimate</span>}
       </div>
       <p className="stub-why"><Why t={t} location={location} sample={sample} /></p>
-      {!sample && <p className="ticket-checkpoint"><strong>Checkpoint</strong> {checkpoint(t.skill)}</p>}
+      {!sample && <p className="ticket-checkpoint"><strong>Practice checkpoint</strong> {checkpoint(t.skill)}</p>}
       <div className="stub-foot">
         {!sample && (
           <>
@@ -74,6 +75,17 @@ export function NextTickets({ tickets, learned, onToggle, locationLabel, destina
   }
   return (
     <div>
+      <details className="ticket-ranking">
+        <summary>Why this order?</summary>
+        <p>Skills rise when they appear early on your path and frequently in job postings. The table shows each skill’s position after filtering out starting skills and ineligible posting matches.</p>
+        <table>
+          <caption className="sr-only">Inputs to the ticket ranking</caption>
+          <thead><tr><th scope="col">Skill</th><th scope="col">Path order</th><th scope="col">Posting rank</th></tr></thead>
+          <tbody>{tickets.map(t => <tr key={t.id}><th scope="row">{t.skill}</th>
+            <td>{t.pathRank ?? '—'}</td><td>{t.marketRank ?? '—'}</td></tr>)}</tbody>
+        </table>
+        <p>A dash means the list contributed no rank. High-impact AI suggestions fill any open slots.</p>
+      </details>
       <ol className="tickets" aria-label="Next skills to learn">
         {tickets.map((t, i) => (
           <Stub key={t.id} t={t} serial={i + 1} destination={destination} learnedOn={learned.get(t.id)}
@@ -99,6 +111,7 @@ export function Wallet({ heldIds, learned, routeSkills }) {
     <div className="sheet sheet-pad">
       <div className="wallet-head">
         <h3>You hold <span className="num">{held} of {items.length}</span> tickets for this route</h3>
+        <progress className="wallet-progress" aria-label="Skills held on this path" value={held} max={items.length} />
         <p>Blue: skills you have. Mint: punched since. Dashed: still to collect.</p>
       </div>
       <ul className="wallet">

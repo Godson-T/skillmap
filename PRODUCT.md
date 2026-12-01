@@ -32,9 +32,9 @@ research for you, not a spreadsheet.
 - Location (US / India / EU / UK / Remote) — shapes salary and market context.
 
 ## Outputs (sections, in reading order)
-1. Your next three tickets: the next skills to learn, measured picks from real postings
-   first, then AI suggestions; each can be punched when learned (saved in the browser).
-   Beside it, the ticket wallet: how many of the route's skills the user already holds.
+1. Next tickets combine selected-path and posting ranks using reciprocal rank fusion.
+   Users can inspect both positions, practice the checkpoint, mark the skill learned,
+   and track completed skills in the selected path's wallet.
 2. Your timetable: 2–3 tabbed career paths as timetables (stop, role, arrival, via
    skills, upside†).
 3. What real job postings ask for: measured skill counts from live Greenhouse/Lever

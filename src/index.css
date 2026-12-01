@@ -400,7 +400,16 @@ table.tt { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .map-path { display: flex; align-items: center; gap: 8px; font-weight: 600; max-width: 100%; }
 .map-path select { min-width: 0; max-width: 65vw; font: inherit; padding: 5px; color: var(--rail-deep); background: white; border: 1px solid var(--rule-strong); border-radius: 5px; }
 .station-actions { display: grid; justify-items: start; gap: 6px; margin: 8px 0 12px; }
-.ticket-checkpoint { font-size: 14px; margin: 8px 0; }
+.ticket-position { display: flex; justify-content: space-between; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--stock-edge); font: 600 13px var(--font-cond); letter-spacing: .05em; text-transform: uppercase; }
+.ticket-checkpoint { margin: 0 16px 16px; padding-left: 10px; border-left: 2px solid var(--stock-edge); font-size: 14px; line-height: 1.45; }
+.ticket-checkpoint strong { display: block; margin-bottom: 3px; }
+.ticket-ranking { margin-bottom: 14px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; }
+.ticket-ranking summary { padding: 10px 14px; cursor: pointer; color: var(--rail-deep); font-weight: 600; }
+.ticket-ranking p { margin: 4px 14px 12px; max-width: 70ch; font-size: 14px; }
+.ticket-ranking table { width: calc(100% - 28px); margin: 0 14px 10px; border-collapse: collapse; font-size: 14px; }
+.ticket-ranking th, .ticket-ranking td { padding: 5px; border-bottom: 1px solid var(--rule); text-align: start; overflow-wrap: anywhere; }
+.ticket-ranking thead { background: var(--sheet-alt); }
+.wallet-progress { width: 100px; max-width: 100%; height: 8px; accent-color: var(--rail); }
 .refresh-postings { margin-bottom: 8px; }
 .graph-selection { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .graph-selection h3 { font: 700 20px/1.1 var(--font-semi); overflow-wrap: anywhere; }

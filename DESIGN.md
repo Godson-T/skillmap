@@ -296,6 +296,8 @@ Line language carries meaning. Solid 1px blue hairlines divide information; a 4p
 ### Ticket Stub (signature)
 An Edmondson card ticket for each next skill. Card stock fill in order salmon, mint, sky; 7px radius; two 7px perforation notches cut on both long edges at 64% height and a dashed tear line across the foot. The head carries the skill in the Ticket style with a MEASURED or AI ESTIMATE mark; the body states why (counted postings in bold tabular figures, or italic reason with †); the foot holds learning links, a "Punch when learned" button and a serial print ("NO. 0001 · TO <ROLE>"). Punching animates a CSS `--punch` length from 0 to 9px over 240ms, cutting a real hole through the stub via mask, and prints "PUNCHED <date>" in green ink.
 
+The ticket header shows priority and completion state. A disclosure above the cards shows the inputs to their ranking. Practice checkpoints sit inside the ticket margins, and the wallet pairs its exact count with a native progress indicator.
+
 ### Measured / Estimate Marks
 Small uppercase tags (Semi Condensed 11px/700, 0.06em, 3px radius). Measured: solid rail border on rail tint, deep-rail text. Estimate: dashed strong-hairline border, no fill, ink-2 text. Bars follow suit: measured bars are a solid 6px rail (green when held) on #e4e9f2; estimate bars are dashed in ink-3 over a dashed track.
 

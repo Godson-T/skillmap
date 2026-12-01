@@ -22,6 +22,12 @@
 
 Read the [employer skill analysis](docs/employer-skills.md) for the sampled roles, posting counts, and practical exercises behind the AI recommendations. The [product brief](PRODUCT.md) and [design system](DESIGN.md) describe the planner. Earlier [verification results](docs/archive/verification.md) and [feature notes](docs/archive/feature-notes.md) are archived for reference.
 
+## How tickets are ranked
+
+Open **Why this order?** above the tickets to see each skill's position in the selected path and posting sample. SkillMap adapts reciprocal rank fusion: each list contributes `1 / (60 + rank)`, starting at rank 1. A missing entry contributes zero. The total orders the tickets, with earlier path order breaking ties. The original study evaluated information retrieval; career outcomes have not been benchmarked. [Cormack, Clarke and Büttcher, SIGIR 2009](https://doi.org/10.1145/1571941.1572114)
+
+Starting skills and duplicate aliases are excluded before assigning ranks. Samples under 30 postings contribute only skills that appear on the selected path. High-impact micro-skills fill any remaining slots. Marking a ticket learned keeps it available to review or undo and updates the path progress indicator.
+
 ## Quick start
 
 You need Node.js 22.12 or later, npm, and a Groq API key for route generation.

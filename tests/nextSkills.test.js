@@ -5,10 +5,11 @@ import fixture from './fixtures/report.json';
 const market = { sampleSize: 40, skills: [{ skill: 'React', count: 18, share: 90 }, { skill: 'k8s', count: 9, share: 45 }, { skill: 'Docker', count: 8, share: 40 }] };
 
 describe('pickNextSkills', () => {
-  it('puts measured, missing skills first, then the AI route', () => {
+  it('combines posting rank and selected path order after excluding held skills', () => {
     const t = pickNextSkills({ userSkills: ['React', 'JS'], report: fixture, market });
-    expect(t.map(x => [x.skill, x.evidence])).toEqual([['Kubernetes', 'measured'], ['Docker', 'measured'], ['TypeScript', 'estimate']]);
-    expect(t[1]).toMatchObject({ count: 8, sample: 40, alsoOnPath: true });
+    expect(t.map(x => [x.skill, x.evidence])).toEqual([['Docker', 'measured'], ['TypeScript', 'estimate'], ['Kubernetes', 'measured']]);
+    expect(t[0].score).toBeCloseTo(1 / 64 + 1 / 62, 12);
+    expect(t[0]).toMatchObject({ pathRank: 4, marketRank: 2, count: 8, sample: 40, alsoOnPath: true });
   });
   it('falls back to the AI route without market data', () => {
     const t = pickNextSkills({ userSkills: 'React', report: fixture });
@@ -30,6 +31,16 @@ it('uses the selected path to corroborate a small sample', () => {
   const picks = path => pickNextSkills({ userSkills: ['React'], report: fixture, path, market: thin });
   const [full, platform] = fixture.careerPaths;
   expect(picks(full).map(t => t.skill)).toEqual(['Docker', 'TypeScript', 'Node.js']);
-  expect(picks(platform).map(t => t.skill)).toEqual(['Kubernetes', 'Docker', 'CI/CD']);
+  expect(picks(platform).map(t => t.skill)).toEqual(['Docker', 'Kubernetes', 'CI/CD']);
   expect(picks(full)[0]).toMatchObject({ count: 1, sample: 1, scope: 'global', alsoOnPath: true });
+});
+
+it('counts aliases once per source and fills remaining slots with unique micro-skills', () => {
+  const path = { steps: [{ role: 'Developer', skillsNeeded: ['JS', 'JavaScript'] }] };
+  const report = { topMicroSkills: ['javascript', 'Git', 'Git'].map(skill => ({ skill, impact: 'High' })) };
+  const market = { sampleSize: 40, skills: ['JavaScript', 'JS'].map(skill => ({ skill, count: 10 })) };
+  const tickets = pickNextSkills({ path, report, market });
+  expect(tickets.map(t => t.skill)).toEqual(['JavaScript', 'Git']);
+  expect(tickets[0].score).toBeCloseTo(2 / 61, 12);
+  expect(tickets[1].marketRank).toBeUndefined();
 });
