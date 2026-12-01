@@ -8,7 +8,6 @@ const json = (body, status = 200) => ({ status, contentType: 'application/json',
 const skillsBox = (page) => page.getByRole('combobox', { name: /your skills/i })
 
 test.describe('real server', () => {
-  test.skip(Boolean(process.env.GROQ_API_KEY), 'needs a server without GROQ_API_KEY')
 
   test('analyze without a provider key shows a friendly 503 and keeps the inputs', async ({ page }) => {
     await page.route('**/api/market', (r) => r.fulfill(json({ market: null }, 200))) // keep this spec offline

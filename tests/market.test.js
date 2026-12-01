@@ -62,6 +62,13 @@ describe('filters', () => {
     expect(be('Backend Sales Lead Generation Rep')).toBe(false);
     expect(be('Frontend Engineer')).toBe(false);
   });
+  it('recognizes reversed ML titles and security analysts', () => {
+    const ml = roleMatcher('Machine Learning Engineer');
+    expect(ml('Software Engineer, Machine Learning')).toBe(true);
+    expect(ml('Senior ML Engineer')).toBe(true);
+    expect(ml('Machine Learning Sales Director')).toBe(false);
+    expect(roleMatcher('Cybersecurity Engineer')('Security Analyst')).toBe(true);
+  });
   it('matches custom roles word by word', () => {
     expect(roleMatcher('Quant Developer')('Senior Quant Developer (Rates)')).toBe(true);
     expect(roleMatcher('Quant Developer')('Quant Researcher')).toBe(false);

@@ -7,7 +7,7 @@ import { ROUTES } from './server/routes.js'
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   // Load ALL env vars (no prefix filter) — non-VITE_ vars stay server-side only.
-  const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') }
+  const env = mode === 'e2e' ? {} : { ...process.env, ...loadEnv(mode, process.cwd(), '') }
 
   // Dev/preview-only mirror of the Vercel functions in api/. Same handlers, prompt and schema.
   const deps = createDeps(env)

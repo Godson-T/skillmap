@@ -44,6 +44,10 @@ export default function PostingsBoard({ state, userSkills, locationLabel }) {
         </>
       )}
 
+      {status === 'unsaved' && (
+        <p className="sheet-sub">No posting sample was saved with this plan. Use Refresh postings to check for current evidence.</p>
+      )}
+
       {status === 'error' && (
         <p className="sheet-sub">We couldn’t load live postings right now ({error}). Your route below is unaffected; try again in a little while.</p>
       )}

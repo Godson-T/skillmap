@@ -11,8 +11,10 @@ import Signals from './components/Signals.jsx';
 import { NextTickets, Stub, Wallet } from './components/Tickets.jsx';
 import Timetable from './components/Timetable.jsx';
 import { pickNextSkills } from './lib/nextSkills.js';
+import { postingScope } from './lib/marketCopy.js';
 import { ApiError, isAbort, postJSON } from './lib/api.js';
 
+const PLAN_KEY = 'skillmap.plan.v1';
 const LEARNED_KEY = 'skillmap.learned.v1';
 const loadLearned = () => {
   try {
@@ -23,11 +25,11 @@ const loadLearned = () => {
 
 const NAV = [
   ['#plan', 'Plan'],
+  ['#map', 'Route map'],
   ['#tickets', 'Next tickets'],
   ['#timetable', 'Timetable'],
   ['#postings', 'Postings'],
   ['#signals', 'Demand'],
-  ['#map', 'Route map'],
   ['#quick-wins', 'Quick wins'],
 ];
 
@@ -81,7 +83,7 @@ function Specimen() {
 
 function routeSummary({ goal, locationLabel, tickets, path }) {
   const lines = [`My SkillMap route${goal ? ` to ${goal}` : ''} (${locationLabel})`, '', 'Next skills to learn:'];
-  tickets.forEach((t, i) => lines.push(`${i + 1}. ${t.skill}${t.evidence === 'measured' ? ` (in ${t.count} of ${t.sample} real postings)` : ' (AI suggestion)'}`));
+  tickets.forEach((t, i) => lines.push(`${i + 1}. ${t.skill}${t.evidence === 'measured' ? ` (in ${t.count} of ${t.sample} real postings${postingScope(t.scope, locationLabel)})` : ' (AI suggestion)'}`));
   if (path) {
     let m = 0;
     lines.push('', `Timetable, ${path.pathName}:`);
@@ -137,7 +139,11 @@ export default function App() {
   const [marketState, setMarketState] = useState({ status: 'idle' });
   const [submitted, setSubmitted] = useState(null); // inputs of the last run
   const [learned, setLearned] = useState(loadLearned);
-  const resultsRef = useRef(null);
+  const [hasPlan, setHasPlan] = useState(() => {
+    try { return Boolean(localStorage.getItem(PLAN_KEY)); } catch { return false; }
+  });
+  const [resumeError, setResumeError] = useState('');
+  const mapRef = useRef(null);
 
   const allSkills = useMemo(() => [...skills, draft.trim()].filter(Boolean), [skills, draft]);
   const runSkills = submitted?.skills ?? allSkills;
@@ -147,8 +153,8 @@ export default function App() {
 
   const gap = useMemo(() => (data ? computeSkillGap(ownedSkills, data.careerPaths) : null), [data, ownedSkills]);
   const tickets = useMemo(
-    () => (data ? pickNextSkills({ userSkills: runSkills, report: data, market: marketState.market }) : []),
-    [data, runSkills, marketState.market],
+    () => (data ? pickNextSkills({ userSkills: runSkills, report: data, path: data.careerPaths[tab], market: marketState.market }) : []),
+    [data, tab, runSkills, marketState.market],
   );
   const routeSkills = useMemo(() => {
     const seen = new Map();
@@ -161,7 +167,16 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem(LEARNED_KEY, JSON.stringify(learned)); } catch { /* storage unavailable */ }
   }, [learned]);
-  useEffect(() => { if (data) resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, [data]);
+  useEffect(() => { if (data) mapRef.current?.scrollIntoView({ block: 'start' }); }, [data]);
+
+  useEffect(() => {
+    if (!data || !submitted) return;
+    try {
+      const market = marketState.market ?? null;
+      localStorage.setItem(PLAN_KEY, JSON.stringify({ submitted, data, tab, market, disclaimer: meta?.disclaimer ?? '' }));
+      setHasPlan(true);
+    } catch { /* The current plan still works when storage is unavailable. */ }
+  }, [data, submitted, tab, marketState.market, meta]);
 
   const toggleLearned = (id) => setLearned(prev => {
     const next = { ...prev };
@@ -178,17 +193,40 @@ export default function App() {
   const runRef = useRef(null);
   useEffect(() => () => runRef.current?.abort(), []);
 
+  const resume = async () => {
+    const previousRun = runRef.current;
+    try {
+      const { readPlan } = await import('./lib/savedPlan.js');
+      if (runRef.current !== previousRun) return;
+      const plan = readPlan(localStorage.getItem(PLAN_KEY));
+      previousRun?.abort();
+      runRef.current = new AbortController();
+      const input = plan.submitted;
+      setSkills(input.skills); setDraft(''); setGoal(input.goal); setLocation(input.location);
+      setSubmitted(input); setData(plan.data); setTab(plan.tab); setMeta({ disclaimer: plan.disclaimer });
+      setMarketState(plan.market ? { status: 'ready', market: plan.market }
+        : { status: input.goal ? 'unsaved' : 'needs-role' });
+      setError(''); setResumeError('');
+    } catch {
+      setHasPlan(false);
+      setResumeError('This saved plan could not be opened. You can generate a new route.');
+    }
+  };
+
   /* Live job-posting data runs in parallel and independently of the AI report */
-  const loadMarket = async ({ goal: g, location: loc }, signal) => {
+  const loadMarket = async ({ goal: g, location: loc }, signal, previousMarket = null) => {
     if (!g.trim()) { setMarketState({ status: 'needs-role' }); return; }
-    setMarketState({ status: 'loading' });
+    setMarketState({ status: previousMarket ? 'ready' : 'loading', market: previousMarket, refreshing: true });
     try {
       const json = await postJSON('/api/market', { goal: g, location: loc }, { signal });
+      if (signal.aborted) return;
       if (!json.market) throw new ApiError('Job-posting data came back empty.');
       setMarketState({ status: 'ready', market: json.market });
     } catch (err) {
-      if (isAbort(err)) return;
-      setMarketState({ status: 'error', error: err.network ? 'network error' : err.message });
+      if (signal.aborted || isAbort(err)) return;
+      const message = err.network ? 'network error' : err.message;
+      setMarketState(previousMarket ? { status: 'ready', market: previousMarket, refreshError: message }
+        : { status: 'error', error: message });
     }
   };
 
@@ -198,6 +236,7 @@ export default function App() {
     const ac = new AbortController();
     runRef.current = ac;
     const run = { skills: allSkills, goal, location };
+    setResumeError('');
     setSubmitted(run);
     setData(null); setMeta(null); setError(''); setTab(0);
     setLoading(true);
@@ -245,6 +284,11 @@ export default function App() {
           onSubmit={analyze} loading={loading}
         />
 
+        {!data && !loading && hasPlan && (
+          <button type="button" className="btn btn-quiet" onClick={resume}>Resume last plan</button>
+        )}
+        {resumeError && <p role="status">{resumeError}</p>}
+
         {!data && !loading && !error && marketState.status === 'idle' && (
           <div className="section"><Specimen /></div>
         )}
@@ -262,7 +306,20 @@ export default function App() {
         {loading && <div className="section"><LoadingRoute /></div>}
 
         {data && !loading && (
-          <div ref={resultsRef}>
+          <>
+            <section className="section" id="map" ref={mapRef} aria-labelledby="map-h">
+              <div className="section-head">
+                <h2 id="map-h">Route map</h2>
+                <div className="map-path"><label htmlFor="map-path-choice">Career path</label>
+                  <select id="map-path-choice" value={tab} onChange={e => setTab(Number(e.target.value))}>
+                    {data.careerPaths.map((p, i) => <option key={i} value={i}>{p.pathName}</option>)}
+                  </select>
+                </div>
+              </div>
+              <RouteMap graph={data.knowledgeGraph} path={data.careerPaths[tab]} market={marketState.market}
+                locationLabel={locationLabel} learned={learned} onToggle={toggleLearned} userSkills={runSkills} />
+            </section>
+
             <section className="section" id="tickets" aria-labelledby="tickets-h">
               <div className="section-head">
                 <h2 id="tickets-h">Your next three tickets</h2>
@@ -285,11 +342,19 @@ export default function App() {
               </div>
               <Timetable paths={data.careerPaths} tab={tab} setTab={setTab} userSkills={ownedSkills} />
             </section>
-          </div>
+          </>
         )}
 
         {marketState.status !== 'idle' && (
           <section className="section" id="postings" aria-label="Real job postings">
+            {submitted?.goal.trim() && (
+              <button type="button" className="btn btn-quiet refresh-postings"
+                disabled={marketState.refreshing}
+                onClick={() => loadMarket(submitted, runRef.current.signal, marketState.market)}>
+                {marketState.refreshing ? 'Checking postings…' : 'Refresh postings'}
+              </button>
+            )}
+            {marketState.refreshError && <p role="status">Refresh failed ({marketState.refreshError}). Showing the previous sample.</p>}
             <PostingsBoard state={marketState} userSkills={ownedSkills} locationLabel={locationLabel} />
           </section>
         )}
@@ -299,14 +364,6 @@ export default function App() {
             <section className="section" id="signals" aria-labelledby="signals-h">
               <div className="section-head"><h2 id="signals-h">Where demand is heading</h2></div>
               <Signals rising={data.risingSkills} fading={data.dyingSkills} />
-            </section>
-
-            <section className="section" id="map" aria-labelledby="map-h">
-              <div className="section-head">
-                <h2 id="map-h">Route map</h2>
-                <p>How the skills you hold connect, through bridge skills, to your target role.</p>
-              </div>
-              <RouteMap graph={data.knowledgeGraph} />
             </section>
 
             <section className="section" id="quick-wins" aria-labelledby="qw-h">

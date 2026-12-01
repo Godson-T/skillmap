@@ -1,46 +1,115 @@
-import { useMemo } from 'react';
-import { routeStations } from '../lib/routeStations.js';
+import { useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
+import { routeStations, trackPath } from '../lib/routeStations.js';
 
-/** The skill topology as a rail line diagram (see lib/routeStations.js). */
+import { canonicalSkill, normalizeSkillList } from '../../shared/skills.js';
+import { postingScope } from '../lib/marketCopy.js';
+import { checkpoint } from '../lib/checkpoint.js';
 
-export default function RouteMap({ graph }) {
-  const { held, bridges, termini } = useMemo(() => routeStations(graph), [graph]);
+const phone = () => window.matchMedia?.('(max-width: 720px)');
+function subscribe(resize) {
+  const query = phone();
+  query?.addEventListener('change', resize);
+  return () => query?.removeEventListener('change', resize);
+}
+const isVertical = () => phone()?.matches ?? false;
+const types = { current: 'Held skill', bridge: 'Bridge skill', target: 'Target role' };
+
+export default function RouteMap({ graph, path, market, locationLabel, learned, onToggle, userSkills }) {
+  const vertical = useSyncExternalStore(subscribe, isVertical, () => false);
+  const { stations, edges, width, height } = useMemo(() => routeStations(graph, vertical), [graph, vertical]);
+  const [selected, setSelected] = useState(null);
+  const buttons = useRef(new Map());
+  const marker = useId().replaceAll(':', '');
+  const active = stations.find(n => n.id === selected);
+  const steps = path.steps;
+  const pathIds = useMemo(() => new Set(normalizeSkillList(steps.flatMap(s => s.skillsNeeded)).map(s => s.id)), [steps]);
+  const heldIds = useMemo(() => new Set(normalizeSkillList(userSkills).map(s => s.id)), [userSkills]);
+  const skill = active && active.type !== 'target' ? canonicalSkill(active.label) : null;
+  const stops = skill ? steps.filter(s => normalizeSkillList(s.skillsNeeded).some(item => item.id === skill.id)) : [];
+  const evidence = skill && market?.skills.find(s => canonicalSkill(s.skill)?.id === skill.id);
+  const links = active ? edges.filter(e => e.from === selected || e.to === selected) : [];
+  const neighbors = new Set(links.flatMap(e => [e.from, e.to]));
+
+  function follow(id) {
+    setSelected(id);
+    const button = buttons.current.get(id);
+    button?.focus({ preventScroll: true });
+    button?.scrollIntoView({
+      block: 'nearest', inline: 'nearest',
+      behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  }
+
+  if (!stations.length) return <p className="sheet sheet-pad">This plan has no mapped skills yet.</p>;
   return (
-    <div className="sheet">
-      <div className="route">
-        <ol className="route-line" aria-label="Route from your skills to your target role">
-          <li className="stn origin">
-            <span className="route-label">Board here</span>
-            <span className="stn-mark" aria-hidden="true" />
-            <div>
-              <p className="stn-name">Your skills</p>
-              <p className="stn-board">{held.map(n => <span key={n.id}>{n.label}</span>)}</p>
-            </div>
-          </li>
-          {bridges.map((b, i) => (
-            <li className="stn interchange" key={b.id}>
-              {i === 0 && <span className="route-label">Change here</span>}
-              <span className="stn-mark" aria-hidden="true" />
-              <div>
-                <p className="stn-name">{b.label}</p>
-                {b.from.length > 0 && <p className="stn-from">from {b.from.join(', ')}</p>}
-              </div>
-            </li>
-          ))}
-          {termini.map((t, i) => (
-            <li className="stn terminus" key={t.id}>
-              {i === 0 && <span className="route-label">Alight</span>}
-              <span className="stn-mark" aria-hidden="true" />
-              <div><p className="terminus-board">{t.label}</p></div>
-            </li>
-          ))}
-        </ol>
-      </div>
+    <div className="sheet skill-map" onKeyDown={e => {
+      if (e.key === 'Escape' && active) { buttons.current.get(selected)?.focus(); setSelected(null); }
+    }}>
       <div className="map-legend">
-        <span><i className="lg" aria-hidden="true" />Skills you hold</span>
-        <span><i className="lg ring" aria-hidden="true" />Bridge skill (change here)</span>
-        <span><i className="lg term" aria-hidden="true" />Target role</span>
-        <span className="est">Connections are an AI estimate<span className="dagger">†</span></span>
+        <span><i className="lg" />Held skill</span>
+        <span><i className="lg ring" />Bridge skill</span>
+        <span><i className="lg term" />Target role</span>
+        <span><i className="path-key" />On selected path</span>
+        <span className="est">AI-estimated connections †</span>
+      </div>
+      <div className="graph-window">
+        <svg className="graph-canvas" viewBox={`0 0 ${width} ${height}`}
+          style={{ minWidth: width, height }} role="group" aria-label="Skill connections">
+          <defs>
+            <marker id={marker} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+              <path d="M0 0 L8 4 L0 8 Z" fill="context-stroke" />
+            </marker>
+          </defs>
+          <g aria-hidden="true">
+            {edges.map(e => <path key={JSON.stringify([e.from, e.to])}
+              className={'graph-track' + (active ? (e.from === selected || e.to === selected ? ' traced' : ' muted') : '')}
+              d={trackPath(e, vertical, width, height)} markerEnd={`url(#${marker})`} />)}
+            {links.map(e => <path key={JSON.stringify([selected, e.from, e.to])}
+              className="graph-trace" pathLength="1" d={trackPath(e, vertical, width, height)} />)}
+          </g>
+          {stations.map(n => <foreignObject key={n.id} x={n.x - 71} y={n.y - 28} width="142" height="56">
+            <button type="button" className={'graph-node ' + n.type
+                + (n.type !== 'target' && pathIds.has(canonicalSkill(n.label)?.id) ? ' on-path' : '')
+                + (active && n.id !== selected && !neighbors.has(n.id) ? ' distant' : '')}
+              ref={el => { if (el) buttons.current.set(n.id, el); else buttons.current.delete(n.id); }}
+              aria-label={n.label + ', ' + types[n.type]} aria-pressed={selected === n.id}
+              title={n.label} onClick={() => setSelected(selected === n.id ? null : n.id)}>
+              <i aria-hidden="true" className={'lg ' + (n.type === 'bridge' ? 'ring' : n.type === 'target' ? 'term' : '')} />
+              <span>{n.label}{n.type !== 'target' && learned[canonicalSkill(n.label)?.id] && ' ✓'}</span>
+            </button>
+          </foreignObject>)}
+        </svg>
+      </div>
+      <div className="graph-detail">
+        {active ? <>
+          <div className="graph-selection">
+            <h3>{active.label}</h3>
+            <button className="btn btn-quiet" type="button" onClick={() => { buttons.current.get(selected)?.focus(); setSelected(null); }}>
+              <RotateCcw size={14} />Show all
+            </button>
+          </div>
+          {skill && <div className="station-actions">
+            <p>{stops.length ? path.pathName + ' · ' + stops.map(s => s.role).join(' → ') : 'Outside the selected timetable'}</p>
+            {evidence && <p>{evidence.count} of {market.sampleSize} postings{postingScope(market.scope, locationLabel)} mention this skill.</p>}
+            <p><strong>Checkpoint</strong> {checkpoint(skill.label)}</p>
+            {heldIds.has(skill.id) ? <p>In your starting skills</p> :
+              <button type="button" className="btn btn-quiet" aria-pressed={Boolean(learned[skill.id])}
+                onClick={() => onToggle(skill.id)}>{learned[skill.id] ? 'Undo learned' : 'Mark as learned'}</button>}
+          </div>}
+          <p className="sr-only" role="status">{active.label}, {links.length} direct connections</p>
+          {links.length ? <ul aria-label={'Connections for ' + active.label} className="graph-links">
+            {links.map(e => {
+              const outgoing = e.from === selected;
+              const other = outgoing ? e.end : e.start;
+              const Arrow = outgoing ? ArrowRight : ArrowLeft;
+              return <li key={JSON.stringify([e.from, e.to])}><button type="button" onClick={() => follow(other.id)}>
+                <Arrow size={15} aria-hidden="true" /><span className="sr-only">{outgoing ? 'To ' : 'From '}</span>
+                {other.label}{e.label && <small>{e.label}</small>}
+              </button></li>;
+            })}
+          </ul> : <p>This skill has no direct connections in this plan.</p>}
+        </> : <p>Select a skill to trace its connections.</p>}
       </div>
     </div>
   );

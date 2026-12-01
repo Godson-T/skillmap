@@ -6,6 +6,7 @@
 // identical concurrent work is shared, and failures are counted and reported
 // rather than turned into empty answers.
 
+import { LOW_SAMPLE } from '../../shared/options.js';
 import { BOARDS, boardUrl, greenhouseJobUrl, safePostingUrl } from './boards.js';
 import { extractSkills, htmlToText } from './extract.js';
 import { locationMatcher, roleMatcher } from './filters.js';
@@ -24,7 +25,7 @@ const MAX_TOTAL = 150;
 const MAX_UNCACHED_DETAILS = 60; // per request, bounds outbound fan-out for cold or unique queries
 const DETAIL_CONCURRENCY = 8;
 const MIN_LOCAL_SAMPLE = 10;
-export const LOW_SAMPLE = 30;
+
 const TOP_SKILLS = 15;
 const BOARD_FAILED = Symbol('board-failed');
 /** Upper bound on one uncached request: the last detail fetch may start just before the phase deadline. */

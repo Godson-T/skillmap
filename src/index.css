@@ -370,22 +370,56 @@ table.tt { width: 100%; border-collapse: collapse; font-size: 14.5px; }
 .postings a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ── Route map: a rail line diagram ──────────────────────────────────── */
-.route { padding: 22px 22px 18px; }
-.route-line { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; }
-/* track segments: each station draws the line to the next; the terminus draws none */
-.stn:not(:last-child)::after { content: ''; position: absolute; left: 11px; right: 0; top: 33px; height: 6px; background: var(--rail); }
-.stn:first-child::after { border-radius: 3px 0 0 3px; }
-.stn { position: relative; padding: 0 10px 0 0; min-width: 0; }
-.stn-mark { position: relative; z-index: 1; display: block; width: 22px; height: 22px; margin: 25px 0 12px; border-radius: 50%; background: var(--rail); border: 4px solid var(--sheet); box-shadow: 0 0 0 2px var(--rail); }
-.stn.interchange .stn-mark { width: 26px; height: 26px; margin-top: 23px; background: #fff; border: 5px solid var(--rail); box-shadow: 0 0 0 3px var(--sheet), 0 0 0 5px var(--rail); }
-.stn-name { font-size: 15px; font-weight: 700; font-family: var(--font-semi); line-height: 1.15; overflow-wrap: anywhere; }
-.stn-from { font-size: 12.5px; color: var(--ink-3); margin-top: 3px; line-height: 1.35; }
-.stn-board { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
-.stn-board span { font-size: 12.5px; font-weight: 600; background: #e3eafb; color: var(--rail-deep); border-radius: 3px; padding: 2px 7px; }
-.stn.terminus .stn-mark { width: 30px; height: 30px; margin-top: 21px; border-radius: 4px; background: var(--rail-deep); border: 4px solid var(--sheet); box-shadow: 0 0 0 2px var(--rail-deep); }
-.terminus-board { display: inline-block; background: var(--stock-salmon); color: var(--ink); border-radius: 5px; padding: 8px 12px; font-size: 16px; font-weight: 700; font-family: var(--font-cond); line-height: 1.1; }
-.route-label { position: absolute; top: 0; left: 0; font-size: 11.5px; font-weight: 700; font-family: var(--font-cond); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
-.map-legend { display: flex; gap: 16px; flex-wrap: wrap; padding: 12px 22px; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule); align-items: center; }
+/* An internally scrollable canvas keeps station labels readable at every size. */
+.skill-map { min-width: 0; }
+.graph-window { overflow: auto; max-height: 540px; scrollbar-color: var(--rule-strong) var(--sheet-alt); }
+.graph-canvas { display: block; width: 100%; }
+.graph-track { fill: none; stroke: #8296bb; stroke-width: 2.5; transition: stroke 180ms ease-out, opacity 180ms ease-out; }
+.graph-track.traced { stroke: var(--rail); stroke-width: 3; }
+.graph-trace { fill: none; stroke: var(--rail-deep); stroke-width: 3.5; stroke-dasharray: 1; animation: trace-link 320ms ease-out both; pointer-events: none; }
+@keyframes trace-link { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.graph-track.muted { opacity: .18; }
+.graph-node {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 132px; height: 46px; margin: 5px; padding: 3px 8px;
+  border: 1.5px solid var(--rule-strong); border-radius: 6px; background: var(--sheet);
+  color: var(--rail-deep); font: 700 15px/1.1 var(--font-semi); cursor: pointer;
+  transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
+}
+.graph-node.current { background: #e3eafb; }
+.graph-node.target { background: var(--stock-salmon); }
+.graph-node .lg { flex: none; }
+.graph-node span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.graph-node.distant { color: var(--ink-3); border-color: var(--rule); background: var(--sheet); }
+.graph-node:hover, .graph-node[aria-pressed=true] { border-color: var(--rail); }
+.graph-node[aria-pressed=true] { outline: 2px solid var(--rail); outline-offset: 1px; }
+.graph-node:focus-visible { outline: 2px dashed var(--rail); outline-offset: 2px; }
+.graph-detail { padding: 12px 20px; border-top: 1px solid var(--rule); background: var(--sheet-alt); font-size: 14px; color: var(--ink-2); }
+.graph-node.on-path { border-bottom: 4px solid var(--rail); }
+.path-key { width: 14px; border-bottom: 4px solid var(--rail); }
+.map-path { display: flex; align-items: center; gap: 8px; font-weight: 600; max-width: 100%; }
+.map-path select { min-width: 0; max-width: 65vw; font: inherit; padding: 5px; color: var(--rail-deep); background: white; border: 1px solid var(--rule-strong); border-radius: 5px; }
+.station-actions { display: grid; justify-items: start; gap: 6px; margin: 8px 0 12px; }
+.ticket-checkpoint { font-size: 14px; margin: 8px 0; }
+.refresh-postings { margin-bottom: 8px; }
+.graph-selection { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.graph-selection h3 { font: 700 20px/1.1 var(--font-semi); overflow-wrap: anywhere; }
+.graph-selection button { flex: none; }
+.graph-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.graph-links button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; min-height: 36px; border: 1px solid var(--rule); border-radius: 5px; background: white; color: var(--rail-deep); cursor: pointer; font: inherit; overflow-wrap: anywhere; }
+.graph-links button:hover { border-color: var(--rail); }
+.graph-links small { color: var(--ink-2); }
+@media (prefers-reduced-motion: reduce) {
+  .graph-track, .graph-node { transition: none; }
+  .graph-trace { animation: none; }
+}
+@media print {
+  .graph-window { max-height: none; overflow: visible; }
+  .graph-canvas { min-width: 0 !important; height: auto !important; }
+  .graph-track.muted { opacity: 1; }
+  .graph-detail { display: none; }
+}
+.map-legend { border-bottom: 1px solid var(--rule); display: flex; gap: 16px; flex-wrap: wrap; padding: 12px 22px; font-size: 13px; color: var(--ink-2); border-top: 1px solid var(--rule); align-items: center; }
 .map-legend span { display: inline-flex; align-items: center; gap: 7px; }
 .lg { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--rail); }
 .lg.ring { background: #fff; border: 3px solid var(--rail); }
@@ -461,12 +495,6 @@ table.tt { width: 100%; border-collapse: collapse; font-size: 14.5px; }
   table.tt.qw.stack tr { grid-template-columns: auto auto minmax(0, 1fr); gap: 6px 14px; }
   table.tt.qw.stack td.station { grid-column: 1 / -1; font-size: 15.5px; }
   table.tt.qw.stack td.wide { grid-column: 1 / -1; }
-  /* route runs top to bottom on phones */
-  .route-line { grid-auto-flow: row; grid-auto-columns: auto; padding-left: 0; }
-  .stn:not(:last-child)::after { left: 11px; right: auto; top: 12px; bottom: 0; width: 6px; height: auto; }
-  .stn { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 14px; padding: 0 0 18px; }
-  .stn-mark, .stn.interchange .stn-mark, .stn.terminus .stn-mark { margin: 0; grid-row: 1 / span 2; justify-self: center; }
-  .route-label { display: none; }
   .specimen { grid-template-columns: minmax(0, 1fr); }
 }
 @media print {

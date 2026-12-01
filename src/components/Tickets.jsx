@@ -1,4 +1,6 @@
+import { checkpoint } from '../lib/checkpoint.js';
 import { Check, Ticket } from 'lucide-react';
+import { postingScope } from '../lib/marketCopy.js';
 import { canonicalSkill } from '../../shared/skills.js';
 
 const search = {
@@ -14,7 +16,7 @@ function Why({ t, location, sample }) {
   if (sample) return <>Named in <strong className="num">{t.count} of {t.sample}</strong> postings in this example.</>;
   if (t.evidence === 'measured') {
     return (
-      <>Named in <strong className="num">{t.count} of {t.sample}</strong> real postings for your role{location ? ` (${location})` : ''}.
+      <>Named in <strong className="num">{t.count} of {t.sample}</strong> real postings for your role{postingScope(t.scope, location)}.
         {t.alsoOnPath ? ' Also on your timetable.' : ''}</>
     );
   }
@@ -37,6 +39,7 @@ export function Stub({ t, serial, destination, learnedOn, onToggle, location, sa
           : <span className="mark mark-estimate">AI estimate</span>}
       </div>
       <p className="stub-why"><Why t={t} location={location} sample={sample} /></p>
+      {!sample && <p className="ticket-checkpoint"><strong>Checkpoint</strong> {checkpoint(t.skill)}</p>}
       <div className="stub-foot">
         {!sample && (
           <>

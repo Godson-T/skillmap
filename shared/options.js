@@ -2,6 +2,8 @@
 // (input validation). Keep this file dependency-free: it is bundled into the
 // browser build and imported by the serverless function.
 
+export const LOW_SAMPLE = 30;
+
 export const LOCATIONS = [
   { value: 'US', label: '🇺🇸 United States' },
   { value: 'India', label: '🇮🇳 India' },

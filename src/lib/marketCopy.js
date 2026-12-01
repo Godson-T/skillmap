@@ -1,5 +1,10 @@
 // User-facing copy derived from /api/market results.
 
+export function postingScope(scope, location) {
+  if (scope === 'global') return ' worldwide';
+  return scope === 'location' ? ' in ' + location : '';
+}
+
 /** Plain-language note for a partial count (some boards or postings could not be read). */
 export function partialNote(m) {
   const parts = [];
