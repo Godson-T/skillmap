@@ -386,7 +386,7 @@ export default function App() {
             <section className="section" id="quick-wins" aria-labelledby="qw-h">
               <div className="section-head">
                 <h2 id="qw-h">Quick wins</h2>
-                <p>Small skills with a big payoff, plus searches to find a course. Links open search results, not vetted courses.</p>
+                <p>Explore suggested skills and free reading matched to each topic.</p>
               </div>
               <QuickWins micro={data.topMicroSkills} routeSkills={routeSkills.slice(0, 12).map(skill => skill.label)} />
             </section>

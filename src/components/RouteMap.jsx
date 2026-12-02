@@ -1,3 +1,4 @@
+import LearningLink from './LearningLink.jsx';
 import { useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
 import { routeStations, trackPath } from '../lib/routeStations.js';
@@ -99,6 +100,7 @@ export default function RouteMap({ next, graph, path, market, locationLabel, lea
               {evidence.employerCount > 0 && <> Across {evidence.employerCount} {evidence.employerCount === 1 ? 'employer' : 'employers'}.</>}
               {evidence.example && <> <a href={evidence.example.url} target="_blank" rel="noopener noreferrer">See {evidence.example.company} posting</a>.</>}</p>}
             <p><strong>Checkpoint</strong> {checkpoint(skill.label)}</p>
+            <p><strong>Free resource</strong> <LearningLink skill={skill.label} /></p>
             {heldIds.has(skill.id) ? <p>In your starting skills</p> :
               <button type="button" className="btn btn-quiet" aria-pressed={learned.has(skill.id)}
                 onClick={() => onToggle(skill.id)}>{learned.has(skill.id) ? 'Undo learned' : 'Mark as learned'}</button>}

@@ -1,15 +1,8 @@
-import { PlayCircle } from 'lucide-react';
+import LearningLink from './LearningLink.jsx';
+import { learningResource } from '../lib/learningResources.js';
 
-const q = encodeURIComponent;
-const LINKS = [
-  ['Udemy', (s) => `https://www.udemy.com/courses/search/?q=${q(s)}`],
-  ['Coursera', (s) => `https://www.coursera.org/search?query=${q(s)}`],
-  ['freeCodeCamp', (s) => `https://www.freecodecamp.org/news/search/?query=${q(s)}`],
-  ['YouTube', (s) => `https://www.youtube.com/results?search_query=${q(`${s} tutorial`)}`],
-];
-
-/** High-yield micro-skills plus one-click tutorial searches for every skill on the route. */
 export default function QuickWins({ micro, routeSkills }) {
+  const covered = routeSkills.filter(skill => learningResource(skill));
   return (
     <div className="sheet">
       <div className="table-wrap">
@@ -19,7 +12,7 @@ export default function QuickWins({ micro, routeSkills }) {
               <th scope="col">Skill</th>
               <th scope="col">Learn time<span className="dagger">†</span></th>
               <th scope="col">Impact<span className="dagger">†</span></th>
-              <th scope="col">Search a course</th>
+              <th scope="col">Free resource</th>
             </tr>
           </thead>
           <tbody>
@@ -30,9 +23,7 @@ export default function QuickWins({ micro, routeSkills }) {
                 <td><span className={`impact impact-${m.impact}`}>{m.impact}</span></td>
                 <td className="wide">
                   <span className="links">
-                    {LINKS.map(([label, url]) => (
-                      <a key={label} href={url(m.skill)} target="_blank" rel="noopener noreferrer" aria-label={`Search ${label} for ${m.skill}`}>{label}</a>
-                    ))}
+                    <LearningLink skill={m.skill} />
                   </span>
                 </td>
               </tr>
@@ -40,12 +31,12 @@ export default function QuickWins({ micro, routeSkills }) {
           </tbody>
         </table>
       </div>
-      {routeSkills.length > 0 && (
+      {covered.length > 0 && (
         <div className="yt">
-          <span className="yt-label">Tutorials for every skill on your route:</span>
-          {routeSkills.map(s => (
-            <a key={s} href={LINKS[3][1](s)} target="_blank" rel="noopener noreferrer">
-              <PlayCircle size={13} aria-hidden="true" />{s}
+          <span className="yt-label">Free reading for your route</span>
+          {covered.map(s => (
+            <a key={s} href={learningResource(s).url} target="_blank" rel="noopener noreferrer">
+              {s} · {learningResource(s).title}
             </a>
           ))}
         </div>

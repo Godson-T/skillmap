@@ -92,10 +92,9 @@ describe('App: slip → tickets → timetable', () => {
     expect(screen.getAllByText('you have this').length).toBeGreaterThan(0);
     expect(screen.getByText(/Source: Public Greenhouse and Lever job boards \(18 of 20/)).toBeTruthy();
 
-    // Learning links are searches without a stale year
-    const yt = screen.getAllByRole('link').map(a => a.getAttribute('href')).filter(h => h.includes('youtube'));
-    expect(yt.length).toBeGreaterThan(0);
-    expect(yt.every(h => !h.includes('2024'))).toBe(true);
+    expect(within(tickets[0]).getByRole('link', { name: 'Docker: What is a container?' }).getAttribute('href'))
+      .toContain('docs.docker.com/');
+    expect(screen.queryByRole('link', { name: /search coursera/i })).toBeNull();
   });
 
   it('punching a ticket marks it learned, raises readiness and persists', async () => {

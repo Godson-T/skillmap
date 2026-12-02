@@ -1,12 +1,8 @@
+import LearningLink from './LearningLink.jsx';
 import TicketEvidence from './TicketEvidence.jsx';
 import { checkpoint } from '../lib/checkpoint.js';
 import { Check, Ticket } from 'lucide-react';
 import { postingScope } from '../lib/marketCopy.js';
-
-const search = {
-  YouTube: (s) => `https://www.youtube.com/results?search_query=${encodeURIComponent(`${s} tutorial`)}`,
-  Coursera: (s) => `https://www.coursera.org/search?query=${encodeURIComponent(s)}`,
-};
 
 const fmtDay = (iso) => {
   try { return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); } catch { return ''; }
@@ -49,8 +45,7 @@ export function Stub({ t, serial, destination, learnedOn, onToggle, location, sa
         {!sample && (
           <>
             <span className="stub-links">
-              <a href={search.YouTube(t.skill)} target="_blank" rel="noopener noreferrer">YouTube</a>
-              <a href={search.Coursera(t.skill)} target="_blank" rel="noopener noreferrer">Coursera</a>
+              <LearningLink skill={t.skill} />
             </span>
             <button type="button" className="punch" aria-pressed={punched} onClick={() => onToggle(t.id)}>
               {punched ? <Check size={14} aria-hidden="true" /> : <Ticket size={14} aria-hidden="true" />}

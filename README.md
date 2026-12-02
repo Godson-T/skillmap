@@ -255,5 +255,4 @@ Events worth alerting on:
   of company boards rather than the whole market.
 - Board tokens can go stale as companies change ATS. Run `npm run boards:check` and
   edit `server/market/boards.js`.
-- Learning links are search pages on Udemy, Coursera, freeCodeCamp and YouTube, not
-  vetted courses.
+- Free learning links in tickets, map checkpoints, and Quick wins come from a skill-matched catalog. On 2 December 2026 we checked the public material at all 18 destinations. Examples include [Harvard CS50x](https://cs50.harvard.edu/x/) for CS fundamentals, [MIT OpenCourseWare](https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/) for DSA, and the [OSTEP textbook](https://pages.cs.wisc.edu/~remzi/OSTEP/) for operating systems. Free access refers to the linked reading or lectures. Certificates, hosted labs, and cloud compute may have separate costs. Skills without a verified match show an availability message.
