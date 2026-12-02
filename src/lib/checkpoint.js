@@ -25,6 +25,7 @@ const tasks = new Map(Object.entries({
   'Data Structures & Algorithms': 'Count repeated words with a list and a hash map. Test both on the same inputs and explain when the map helps.',
   'Algorithm Complexity': 'Implement linear and binary search. Count comparisons as sorted inputs double and explain the growth rates.',
   'Object-Oriented Design': 'Model a library loan and return. Test an overdue return and explain which object owns each rule.',
+  Databricks: 'Databricks is a platform for data engineering, analytics and machine learning. Load a small dataset in a Databricks notebook, transform it with SQL, and verify the row counts before and after.',
   'CS Fundamentals': 'Trace a short program from source code to execution. Explain how the CPU, memory and operating system each contribute.',
   'Operating Systems': 'Trace two processes sharing a file. Explain what a lock protects and demonstrate the expected output.',
   'Computer Networking': 'Trace a browser request from DNS lookup to HTTP response and explain one observable failure.',

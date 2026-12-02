@@ -110,6 +110,17 @@ describe('filters', () => {
 
 describe('createMarketService', () => {
 
+  it('distinguishes the Databricks employer from an explicit platform skill in its postings', async () => {
+    const ghJobs = [
+      gh(1, 'Backend Engineer', 'Bengaluru', 'At Databricks we build services on AWS.'),
+      gh(2, 'Backend Engineer', 'Bengaluru', 'Experience with Databricks is required. We use AWS.'),
+    ];
+    const { fetchImpl } = fakeBoards({ ghJobs });
+    const svc = createMarketService({ fetchImpl, boards: [{ ats: 'greenhouse', token: 'databricks', company: 'Databricks' }] });
+    const result = await svc.skillDemand({ goal: 'Backend Engineer', location: 'India' }, 0);
+    expect(result.skills.find(s => s.skill === 'Databricks')).toMatchObject({ count: 1, employerCount: 1 });
+    expect(result.skills.find(s => s.skill === 'AWS')).toMatchObject({ count: 2 });
+  });
   it('counts skills from matching postings only, with shares and source metadata', async () => {
     const ghJobs = [
       ...many(8, 'Bengaluru', '<p>Python, PostgreSQL and Docker</p>'),

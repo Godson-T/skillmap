@@ -7,6 +7,9 @@ const structures = 'Data Structures & Algorithms';
 const complexity = 'Algorithm Complexity';
 const foundations = ['CS Fundamentals', 'Operating Systems', structures];
 
+const focusOrder = new Map([programming, 'CS Fundamentals', structures, 'Operating Systems']
+  .map((label, index) => [canonicalSkill(label).id, index]));
+
 export const prerequisites = new Map(Object.entries({
   'Debugging and Testing': [programming],
   [structures]: [programming],
@@ -122,8 +125,11 @@ export function recommend(tasks, completed, market, core = null) {
   const edges = [];
   const scores = new Map();
   const availableNow = new Set();
+  const tiers = new Map();
   const ready = frontier((a, b) => {
     if (availableNow.has(a.id) !== availableNow.has(b.id)) return availableNow.has(a.id);
+    if (tiers.get(a.id) !== tiers.get(b.id)) return tiers.get(a.id) > tiers.get(b.id);
+    if (tiers.get(a.id) === 2) return focusOrder.get(a.id) < focusOrder.get(b.id);
     return scores.get(a.id) > scores.get(b.id) || (scores.get(a.id) === scores.get(b.id) && a.id < b.id);
   });
   const gapRanks = new Map();
@@ -139,6 +145,13 @@ export function recommend(tasks, completed, market, core = null) {
     pending.set(task.id, count);
     if (completed.has(task.id)) continue;
     if (!core || core.has(task.id)) gapRanks.set(task.id, gapRanks.size + 1);
+    let tier = 0;
+    if (gapRanks.has(task.id)) {
+      tier = 1;
+      if (focusOrder.has(task.id)) tier = 2;
+      if (rank.has(task.id)) tier = 3;
+    }
+    tiers.set(task.id, tier);
     scores.set(task.id, rankContribution(gapRanks.get(task.id)) + rankContribution(rank.get(task.id)));
     if (!count) { availableNow.add(task.id); ready.push(task); }
   }
@@ -153,7 +166,11 @@ export function recommend(tasks, completed, market, core = null) {
     }
   }
   const nodes = tasks.map(t => ({ id: t.id, label: t.label, type: completed.has(t.id) ? 'current' : 'bridge' }));
-  const tickets = ordered.filter(t => availableNow.has(t.id)).slice(0, 3).map(task => {
+  const eligible = ordered.filter(t => availableNow.has(t.id));
+  const picks = eligible.slice(0, 3);
+  const foundation = eligible.find(t => focusOrder.has(t.id));
+  if (foundation && !picks.some(t => focusOrder.has(t.id))) picks[2] = foundation;
+  const tickets = picks.map(task => {
     const posting = postings.get(task.id);
     return { ...posting, id: task.id, skill: task.label, evidence: posting ? 'measured' : 'study',
       study: true, pathRank: gapRanks.get(task.id), marketRank: rank.get(task.id), sample: market?.sampleSize,
@@ -198,6 +215,9 @@ export function routeFocus(career, source) {
   const pathSkills = technical.filter(skill => career.pathIds?.has(skill.id));
   const main = (pathSkills.length ? pathSkills : technical).slice(0, 3);
   const visible = new Set([...main.map(s => s.id), ...foundationIds]);
+  const next = ready.find(s => focusOrder.has(s.id))
+    ?? ready.find(s => s.known && !professional.has(s.id));
+  if (next) visible.add(next.id);
   const held = new Set(career.graph.nodes.filter(n => n.type === 'current').map(n => n.id));
   const parents = career.graph.edges.filter(e => visible.has(e.to) && held.has(e.from) && !visible.has(e.from));
   for (const id of [...new Set(parents.map(e => e.from))].slice(0, 2)) visible.add(id);
@@ -211,6 +231,7 @@ export function routeFocus(career, source) {
   }
   return {
     graph: careerGraph({ nodes, edges }, career.role, source),
+    next,
     softSkills: ready.filter(skill => professional.has(skill.id)),
   };
 }

@@ -15,7 +15,7 @@ function subscribe(resize) {
 const isVertical = () => phone()?.matches ?? false;
 const types = { current: 'Held skill', bridge: 'Bridge skill', target: 'Target role' };
 
-export default function RouteMap({ graph, path, market, locationLabel, learned, onToggle, userSkills, careerSkills, careerRole, connectionLabel = 'AI-estimated connections †' }) {
+export default function RouteMap({ next, graph, path, market, locationLabel, learned, onToggle, userSkills, careerSkills, careerRole, connectionLabel = 'AI-estimated connections †' }) {
   const vertical = useSyncExternalStore(subscribe, isVertical, () => false);
   const { stations, edges, width, height } = useMemo(() => routeStations(graph, vertical), [graph, vertical]);
   const [selected, setSelected] = useState(null);
@@ -47,6 +47,9 @@ export default function RouteMap({ graph, path, market, locationLabel, learned, 
     <div className="sheet skill-map" onKeyDown={e => {
       if (e.key === 'Escape' && active) { buttons.current.get(selected)?.focus(); setSelected(null); }
     }}>
+      {next && <div className="map-focus"><button type="button" className="btn btn-quiet" onClick={() => follow(next.id)}>
+        Focus first · {next.label}
+      </button></div>}
       <div className="map-legend">
         <span><i className="lg" />Held skill</span>
         <span><i className="lg ring" />Skill to learn</span>

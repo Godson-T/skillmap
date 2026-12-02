@@ -318,8 +318,7 @@ export default function App() {
                   View learning tickets
                 </a>
               )}
-              <p className="sheet-sub">Follow the connections from core CS foundations to the main skills for this career path.</p>
-              <RouteMap key={tab} careerRole={career.role} careerSkills={routeSkills} graph={focus.graph} connectionLabel="Career goal and suggested connections" path={data.careerPaths[tab]} market={marketState.market}
+              <RouteMap key={tab} next={focus.next} careerRole={career.role} careerSkills={routeSkills} graph={focus.graph} connectionLabel="Career goal and suggested connections" path={data.careerPaths[tab]} market={marketState.market}
                 locationLabel={locationLabel} learned={learned} onToggle={toggleLearned} userSkills={runSkills} />
             </section>
 

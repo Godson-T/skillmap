@@ -81,7 +81,7 @@ export function NextTickets({ tickets, learned, onToggle, locationLabel, destina
       <details className="ticket-ranking">
         <summary>Why this order?</summary>
         {tickets[0].study && <p>These tickets are ranked for your selected career. Completed skills and checkpoints with outstanding prerequisites are excluded.</p>}
-        <p>Reciprocal Rank Fusion combines the selected path order and the posting frequency rank. A skill on both lists can rise above a skill on just one. With fewer than 30 postings, only skills on the selected path receive posting credit.</p>
+        <p>Skills supported by both your career path and postings come first. Ready CS foundations come before other path skills, and at least one ticket covers a foundation while one remains. Posting-only tools come last and need a sample of at least 30 postings. Reciprocal Rank Fusion combines path and posting ranks within the evidence groups.</p>
         <p>The research evaluated search rankings. Its effectiveness for career recommendations still needs user validation. <a href="https://doi.org/10.1145/1571941.1572114">Original SIGIR paper</a>.</p>
         <table>
           <caption className="sr-only">Inputs to the ticket ranking</caption>

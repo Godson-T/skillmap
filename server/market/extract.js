@@ -60,8 +60,14 @@ export function htmlToText(html) {
 }
 
 /** Set of canonical skill labels mentioned in a posting's text. */
-export function extractSkills(text) {
+export function extractSkills(text, company) {
   const found = new Set();
   for (const { label, res } of MATCHERS) if (res.some(re => re.test(text))) found.add(label);
+  // A vendor's company description routinely names its own brand. Require
+  // explicit tool usage or qualifications before counting it as a skill there.
+  if (company === 'Databricks' && found.has('Databricks') &&
+      !/\b(?:experience (?:with|using)|proficien(?:t|cy) (?:in|with)|hands-on (?:with|experience (?:in|with))|using)\s+(?:the\s+)?databricks\b/i.test(text)) {
+    found.delete('Databricks');
+  }
   return found;
 }

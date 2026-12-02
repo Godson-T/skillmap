@@ -70,3 +70,25 @@ it('keeps the three highest ready technical skills and separates soft skills eve
   expect(focus.graph.edges).toContainEqual({ from: id('CS Fundamentals'), to: id('Operating Systems'), label: 'foundation area' });
   expect(focus.softSkills.map(s => s.label)).toEqual(expect.arrayContaining(['Teamwork', 'Leadership']));
 });
+
+it('keeps posting-only vendors behind foundations in a 42-posting full-stack sample', () => {
+  const path = { steps: [{ skillsNeeded: ['JavaScript', 'React'] }] };
+  const market = { sampleSize: 42, skills: [
+    { skill: 'Databricks', count: 15, employerCount: 1 }, { skill: 'AWS', count: 12, employerCount: 2 },
+  ] };
+  const done = new Set();
+  for (const skill of ['Programming Fundamentals', 'CS Fundamentals', 'Data Structures & Algorithms', 'Operating Systems']) {
+    const career = planCareer(path, 'Full Stack Developer', done, market);
+    expect(routeFocus(career).next.label).toBe(skill);
+    expect(career.tickets.map(t => t.skill)).toContain(skill);
+    expect(career.tickets.map(t => t.skill)).not.toContain('Databricks');
+    done.add(id(skill));
+  }
+});
+
+it('reserves a foundation ticket when three eligible role skills have posting evidence', () => {
+  const skills = ['SQL', 'Git', 'Python'];
+  const result = planCareer({ steps: [{ skillsNeeded: skills }] }, 'Backend Engineer', new Set([id('Programming Fundamentals')]),
+    { sampleSize: 42, skills: skills.map(skill => ({ skill, count: 8 })) });
+  expect(result.tickets.map(t => t.skill)).toEqual(['SQL', 'Git', 'CS Fundamentals']);
+});

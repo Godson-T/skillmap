@@ -140,7 +140,7 @@ export function createMarketService({ fetchImpl = fetch, logger, boards = BOARDS
         text = htmlToText(job?.content);
       }
       if (!text) throw new Error('empty posting content');
-      const skills = [...extractSkills(`${p.title} ${text}`)];
+      const skills = [...extractSkills(`${p.title} ${text}`, p.company)];
       skillsByPosting.set(key, skills, DETAIL_TTL_MS, now);
       return skills;
     });

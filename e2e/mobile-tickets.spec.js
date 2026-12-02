@@ -33,3 +33,17 @@ for (const width of [320, 390, 412]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   })
 }
+
+test('focus shortcut opens the next ready foundation and advances after completion', async ({ page }) => {
+  await page.addInitScript(data => localStorage.setItem('skillmap.plan.v1', JSON.stringify({
+    data, submitted: { skills: ['React'], goal: '', location: 'US' }, tab: 0, market: null,
+  })), data)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Resume last plan' }).click()
+  for (const skill of ['Programming Fundamentals', 'CS Fundamentals', 'Data Structures & Algorithms']) {
+    await page.getByRole('button', { name: 'Focus first · ' + skill, exact: true }).click()
+    await expect(page.locator('.graph-selection h3')).toHaveText(skill)
+    await page.locator('.station-actions').getByRole('button', { name: 'Mark as learned' }).click()
+  }
+  await expect(page.getByRole('button', { name: 'Focus first · Operating Systems' })).toBeVisible()
+})
